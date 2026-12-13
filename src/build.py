@@ -198,6 +198,22 @@ def write(path, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s)
 
+def notfound():
+    return head("הדף לא נמצא | AI במקום אחד", "הדף שחיפשת לא קיים. חזרו לדף הבית של AI במקום אחד ומצאו את כלי ה-AI שאתם צריכים.", "/404.html", '<meta name="robots" content="noindex">') + f'''
+<header class="hero">
+{nav()}
+<div class="wrap intro">
+  <div>
+    <h1>אופס, <span>הדף הזה לא קיים</span></h1>
+    <p>ייתכן שהקישור ישן או שנפלה טעות בכתובת. אפשר לחזור לדף הבית, או לבחור ישר קטגוריה:</p>
+    <p><a class="go" style="--a:var(--sun);color:#3b2500" href="/">לדף הבית ←</a></p>
+  </div>
+  <nav class="tiles" aria-label="קטגוריות">{tiles()}</nav>
+</div>
+</header>
+''' + footer()
+
+write("404.html", notfound())
 write("index.html", home())
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
