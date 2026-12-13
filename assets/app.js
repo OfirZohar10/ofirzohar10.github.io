@@ -16,29 +16,32 @@ ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
 </article>`;
 }
 
-/* ---------- home search ---------- */
-const q=$('#q');
+/* ---------- home search + filters ---------- */
+const q=$('#q'), fr=$('#fr'), he=$('#he');
+if(fr&&he){fr.checked=store.get('aifree')==='1';he.checked=store.get('aihe')==='1'}
 if(q&&D){
   const res=$('#results'), cats=$('#cats');
   const run=()=>{
     const t=q.value.trim().toLowerCase();
-    if(!t){res.hidden=true;cats.hidden=false;return}
-    const hits=D.tools.filter(x=>(x.name+' '+x.desc+' '+CAT[x.cat].name+' '+CAT[x.cat].alias+(x.hebrew?' עברית':'')+(x.free?' חינם חינמי':'')).toLowerCase().includes(t));
+    if(!t&&!fr.checked&&!he.checked){res.hidden=true;cats.hidden=false;return}
+    const hits=D.tools.filter(x=>(!fr.checked||x.free)&&(!he.checked||x.hebrew)&&(!t||(x.name+' '+x.desc+' '+CAT[x.cat].name+' '+CAT[x.cat].alias+(x.hebrew?' עברית':'')+(x.free?' חינם חינמי':'')).toLowerCase().includes(t)));
     hits.sort((a,b)=>(b.pick|0)-(a.pick|0));
+    const what=[t?'תוצאות חיפוש':'כל הכלים',fr.checked?'חינמיים':'',he.checked?'בעברית':''].filter(Boolean).join(' · ');
     res.hidden=false;cats.hidden=true;
-    res.innerHTML=`<div class="wrap"><div class="sh"><h2>תוצאות חיפוש</h2><p>${hits.length?hits.length+' כלים':''}</p></div>`+
-      (hits.length?`<div class="grid">${hits.map(x=>card(x,true)).join('')}</div>`:`<div class="empty">לא מצאנו כלי שמתאים ל"${esc(q.value)}". נסו מילה אחרת, או בחרו קטגוריה.</div>`)+
+    res.innerHTML=`<div class="wrap"><div class="sh"><h2>${what}</h2><p>${hits.length?hits.length+' כלים':''}</p></div>`+
+      (hits.length?`<div class="grid">${hits.map(x=>card(x,true)).join('')}</div>`:`<div class="empty">לא מצאנו כלי שמתאים. נסו מילה אחרת או הסירו סינון.</div>`)+
       `<p><button class="go" id="clear">חזרה לכל הקטגוריות</button></p></div>`;
   };
   q.addEventListener('input',run);
-  res.addEventListener('click',e=>{if(e.target.id==='clear'){q.value='';run();q.focus()}});
+  fr.addEventListener('change',()=>{store.set('aifree',fr.checked?'1':'0');run()});
+  he.addEventListener('change',()=>{store.set('aihe',he.checked?'1':'0');run()});
+  res.addEventListener('click',e=>{if(e.target.id==='clear'){q.value='';fr.checked=he.checked=false;store.set('aifree','0');store.set('aihe','0');run();q.focus()}});
   $$('[data-try]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.try;run()}));
+  run();
 }
 
 /* ---------- category filters ---------- */
-const fr=$('#fr'), he=$('#he');
-if(fr&&he){
-  fr.checked=store.get('aifree')==='1'; he.checked=store.get('aihe')==='1';
+if(!q&&fr&&he){
   const run=()=>{
     let n=0;
     for(const c of $$('.grid .card')){const ok=(!fr.checked||c.dataset.f==='1')&&(!he.checked||c.dataset.he==='1');c.hidden=!ok;if(ok)n++}

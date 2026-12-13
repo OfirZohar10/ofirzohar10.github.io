@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "4"
+VER = "6"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -44,7 +44,7 @@ ICON = {
 def icon(cid, cls=""):
     return f'<svg {cls} viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[cid]}</svg>'
 
-LOGO = '<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ffb547"/><circle cx="17" cy="17" r="8" fill="none" stroke="#0f4c5c" stroke-width="3"/><path d="m17 11 2.6 6L17 23l-2.6-6z" fill="#ff6b5b"/></svg>'
+LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f6e56"/><circle cx="19" cy="21" r="11.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M24.5 15.5 20.6 22.6 13.5 26.5 17.4 19.4z" fill="#ffffff"/><path d="M24.5 15.5 17.4 19.4 20.6 22.6z" fill="#ff6b5b"/><circle cx="19" cy="21" r="1.6" fill="#0f6e56"/><path d="M32 3.5l1.3 3.2 3.2 1.3-3.2 1.3L32 12.5l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#ffc85a"/></svg>'
 FAVICON = "data:image/svg+xml," + LOGO.replace('"', "'").replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
 
 def head(title, desc, path, extra=""):
@@ -78,7 +78,7 @@ def head(title, desc, path, extra=""):
 
 def nav():
     return f"""<header class="top"><div class="wrap nav">
-  <a class="logo" href="/">{LOGO}AI במקום אחד</a>
+  <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
   <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/#cats">כל הקטגוריות</a></nav>
 </div></header>"""
 
@@ -96,16 +96,16 @@ def card(t):
 </article>"""
 
 def ccards():
-    return "".join(f"""<a class="ccard" href="/{c["id"]}/"><span class="ci">{icon(c["id"])}</span><div><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
+    return "".join(f"""<a class="ccard" style="--h:{c["h"]}" href="/{c["id"]}/"><span class="ci">{icon(c["id"])}</span><div><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
 
 def pills(exclude=None):
-    return "".join(f'<a href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
+    return "".join(f'<a style="--h:{c["h"]}" href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
 
 NOTE = '<p class="note">התווית "עובד בעברית" מסמנת כלים שאפשר לכתוב להם בעברית ולקבל תוצאה טובה. התמיכה משתנה מכלי לכלי, ולכן כדאי לנסות בעצמכם.</p>'
 
 def footer():
     return f"""<footer><div class="wrap">
-<p><strong>AI במקום אחד</strong> · מדריך עצמאי בעברית, ללא קשר לחברות שמופיעות בו.</p>
+<p><strong>מצפן AI</strong> · מדריך עצמאי בעברית, ללא קשר לחברות שמופיעות בו.</p>
 <p>המידע נכון ל{UPDATED}. מחירים ותוכניות חינמיות משתנים לעיתים קרובות, לכן כדאי לבדוק באתר של כל כלי לפני הרשמה.</p>
 </div></footer>
 <script src="/assets/app.js?v={VER}"></script>
@@ -119,15 +119,16 @@ def data_json():
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 def home():
-    return head("AI במקום אחד: כל כלי הבינה המלאכותית הטובים לפי קטגוריות",
+    return head("מצפן AI: כל כלי הבינה המלאכותית הטובים, בעברית ולפי קטגוריות",
                 "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
-<section class="hero wrap">
-  <h1>הכלי הנכון לכל משימה, <span>במקום אחד</span></h1>
+<section class="hero"><div class="deco" aria-hidden="true"><span class="bub b0" style="--h:22">{icon('slides')}</span><span class="bub b1" style="--h:318">{icon('images')}</span><span class="bub b2" style="--h:4">{icon('video')}</span><span class="bub b3" style="--h:45">{icon('audio')}</span><span class="bub b4" style="--h:228">{icon('coding')}</span><span class="bub b5" style="--h:212">{icon('websites')}</span></div><div class="wrap">
+  <h1>מוצאים את כלי ה-AI <span>שמתאים בדיוק לכם</span></h1>
   <p>{len(T)} כלי הבינה המלאכותית הטובים ביותר היום, מסודרים ב-{len(C)} קטגוריות. בוחרים קטגוריה, מחפשים, או עונים על שלוש שאלות ומקבלים המלצה.</p>
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
   <input id="q" type="search" placeholder="מה אתה צריך? למשל: מצגת, תמלול, אתר…" aria-label="חיפוש כלים" autocomplete="off"></label>
   <div class="hint">נסו: <button data-try="מצגת">מצגת</button><button data-try="וידאו">וידאו</button><button data-try="עברית">עברית</button><button data-try="לוגו">לוגו</button></div>
-</section>
+  <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק חינמיים</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
+</div></section>
 
 <section class="results" id="results" hidden aria-live="polite"></section>
 
@@ -146,10 +147,10 @@ def home():
 def cat_page(c):
     n = count(c["id"])
     ts = [t for t in T if t["cat"] == c["id"]]
-    return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | AI במקום אחד', c["intro"][:155], f'/{c["id"]}/') + nav() + f"""
+    return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | מצפן AI', c["intro"][:155], f'/{c["id"]}/') + nav() + f"""
 <section class="phead wrap">
   <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
-  <div class="ptitle"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
+  <div class="ptitle" style="--h:{c["h"]}"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
   <p>{e(c["intro"])}</p>
 </section>
 <main class="wrap">
@@ -166,7 +167,7 @@ def cat_page(c):
 """ + footer()
 
 def notfound():
-    return head("הדף לא נמצא | AI במקום אחד", "הדף שחיפשת לא קיים. חזרו לדף הבית של AI במקום אחד ומצאו את כלי ה-AI שאתם צריכים.", "/404.html", '<meta name="robots" content="noindex">') + nav() + f"""
+    return head("הדף לא נמצא | מצפן AI", "הדף שחיפשת לא קיים. חזרו לדף הבית של מצפן AI ומצאו את כלי ה-AI שאתם צריכים.", "/404.html", '<meta name="robots" content="noindex">') + nav() + f"""
 <section class="hero wrap">
   <h1>הדף הזה <span>לא קיים</span></h1>
   <p>ייתכן שהקישור ישן או שנפלה טעות בכתובת. אפשר לחזור לדף הבית או לבחור קטגוריה:</p>
