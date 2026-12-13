@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "8"
+VER = "9"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -87,7 +87,7 @@ def count(cid):
 
 def card(t):
     host = urlparse(t["url"]).netloc
-    tags = f'<span>{"יש גרסה חינמית" if t["free"] else "בתשלום"}</span>' + ('<span>עובד בעברית</span>' if t["hebrew"] else "")
+    tags = f'<span>{"חינם + בתשלום" if t["free"] else "בתשלום"}</span>' + ('<span>עובד בעברית</span>' if t["hebrew"] else "")
     pick = '<span class="pick">הבחירה שלנו</span>' if t.get("pick") else ""
     return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}">
 <h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}</h3>
@@ -101,7 +101,7 @@ def ccards():
 def pills(exclude=None):
     return "".join(f'<a style="--h:{c["h"]}" href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
 
-NOTE = '<p class="note">התווית "עובד בעברית" מסמנת כלים שאפשר לכתוב להם בעברית ולקבל תוצאה טובה. התמיכה משתנה מכלי לכלי, ולכן כדאי לנסות בעצמכם.</p>'
+NOTE = '<p class="note"><b>חינם + בתשלום</b>: אפשר להתחיל בחינם, עם הגבלות על כמות או פיצ\'רים. לשימוש מלא יש מנוי בתשלום. התווית "עובד בעברית" מסמנת כלים שאפשר לכתוב להם בעברית ולקבל תוצאה טובה. התמיכה משתנה מכלי לכלי, ולכן כדאי לנסות בעצמכם.</p>'
 
 def footer():
     return f"""<footer><div class="wrap">
@@ -127,7 +127,7 @@ def home():
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
   <input id="q" type="search" placeholder="מה אתה צריך? למשל: מצגת, תמלול, אתר…" aria-label="חיפוש כלים" autocomplete="off"></label>
   <div class="hint">נסו: <button data-try="מצגת">מצגת</button><button data-try="וידאו">וידאו</button><button data-try="עברית">עברית</button><button data-try="לוגו">לוגו</button></div>
-  <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק חינמיים</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
+  <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק עם גרסה חינמית</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
 </div></section>
 
 <section class="results" id="results" hidden aria-live="polite"></section>
@@ -155,7 +155,7 @@ def cat_page(c):
 </section>
 <main class="wrap">
   <div class="filters">
-    <label class="tog"><input type="checkbox" id="fr"> רק חינמיים</label>
+    <label class="tog"><input type="checkbox" id="fr"> רק עם גרסה חינמית</label>
     <label class="tog"><input type="checkbox" id="he"> רק בעברית</label>
     <span class="count" id="count">{n} כלים</span>
   </div>

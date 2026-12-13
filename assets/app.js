@@ -7,7 +7,7 @@ const CAT=D?Object.fromEntries(D.cats.map(c=>[c.id,c])):{};
 
 function card(t,showCat){
   const host=new URL(t.url).hostname;
-  const tags=`<span>${t.free?'יש גרסה חינמית':'בתשלום'}</span>${t.hebrew?'<span>עובד בעברית</span>':''}`;
+  const tags=`<span>${t.free?'חינם + בתשלום':'בתשלום'}</span>${t.hebrew?'<span>עובד בעברית</span>':''}`;
   return `<article class="card${t.pick?' top':''}">
 <h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${t.pick?'<span class="pick">הבחירה שלנו</span>':''}</h3>
 ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
