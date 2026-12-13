@@ -1,60 +1,74 @@
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+const D=$('#data')?JSON.parse($('#data').textContent):null;
+const CAT=D?Object.fromEntries(D.cats.map(c=>[c.id,c])):{};
 
-/* ---------- filters ---------- */
-const q=$('#q'), fr=$('#fr'), he=$('#he');
-if(fr) fr.checked=store.get('aifree')==='1';
-if(he) he.checked=store.get('aihe')==='1';
-function filter(){
-  const t=(q?q.value:'').trim().toLowerCase();
-  let n=0;
-  for(const sec of $$('.cat')){
-    let v=0;
-    for(const c of sec.querySelectorAll('.card')){
-      const ok=(!fr||!fr.checked||c.dataset.f==='1')&&(!he||!he.checked||c.dataset.he==='1')&&(!t||c.dataset.s.includes(t));
-      c.hidden=!ok; if(ok)v++;
-    }
-    sec.hidden=!v; n+=v;
-  }
-  const parts=[];
-  if(fr&&fr.checked)parts.push('עם גרסה חינמית');
-  if(he&&he.checked)parts.push('שעובדים בעברית');
-  $('#count').textContent=n?`${n} כלים ${parts.join(' ו')}`.trim():'';
-  $('#empty').hidden=!!n;
+function card(t,showCat){
+  const host=new URL(t.url).hostname;
+  const tags=`<span>${t.free?'יש גרסה חינמית':'בתשלום'}</span>${t.hebrew?'<span>עובד בעברית</span>':''}`;
+  return `<article class="card${t.pick?' top':''}">
+<h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${t.pick?'<span class="pick">הבחירה שלנו</span>':''}</h3>
+${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
+<p>${esc(t.desc)}</p>
+<div class="foot"><div class="tags">${tags}</div><a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">לאתר ←</a></div>
+</article>`;
 }
-q&&q.addEventListener('input',filter);
-fr&&fr.addEventListener('change',()=>{store.set('aifree',fr.checked?'1':'0');filter()});
-he&&he.addEventListener('change',()=>{store.set('aihe',he.checked?'1':'0');filter()});
-$('#reset')&&$('#reset').addEventListener('click',()=>{if(q)q.value='';if(fr)fr.checked=false;if(he)he.checked=false;store.set('aifree','0');store.set('aihe','0');filter()});
-if($('.cat'))filter();
+
+/* ---------- home search ---------- */
+const q=$('#q');
+if(q&&D){
+  const res=$('#results'), cats=$('#cats');
+  const run=()=>{
+    const t=q.value.trim().toLowerCase();
+    if(!t){res.hidden=true;cats.hidden=false;return}
+    const hits=D.tools.filter(x=>(x.name+' '+x.desc+' '+CAT[x.cat].name+' '+CAT[x.cat].alias+(x.hebrew?' עברית':'')+(x.free?' חינם חינמי':'')).toLowerCase().includes(t));
+    hits.sort((a,b)=>(b.pick|0)-(a.pick|0));
+    res.hidden=false;cats.hidden=true;
+    res.innerHTML=`<div class="wrap"><div class="sh"><h2>תוצאות חיפוש</h2><p>${hits.length?hits.length+' כלים':''}</p></div>`+
+      (hits.length?`<div class="grid">${hits.map(x=>card(x,true)).join('')}</div>`:`<div class="empty">לא מצאנו כלי שמתאים ל"${esc(q.value)}". נסו מילה אחרת, או בחרו קטגוריה.</div>`)+
+      `<p><button class="go" id="clear">חזרה לכל הקטגוריות</button></p></div>`;
+  };
+  q.addEventListener('input',run);
+  res.addEventListener('click',e=>{if(e.target.id==='clear'){q.value='';run();q.focus()}});
+  $$('[data-try]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.try;run()}));
+}
+
+/* ---------- category filters ---------- */
+const fr=$('#fr'), he=$('#he');
+if(fr&&he){
+  fr.checked=store.get('aifree')==='1'; he.checked=store.get('aihe')==='1';
+  const run=()=>{
+    let n=0;
+    for(const c of $$('.grid .card')){const ok=(!fr.checked||c.dataset.f==='1')&&(!he.checked||c.dataset.he==='1');c.hidden=!ok;if(ok)n++}
+    $('#count').textContent=`${n} כלים`;
+    $('#empty').hidden=!!n;
+  };
+  fr.addEventListener('change',()=>{store.set('aifree',fr.checked?'1':'0');run()});
+  he.addEventListener('change',()=>{store.set('aihe',he.checked?'1':'0');run()});
+  run();
+}
 
 /* ---------- quiz ---------- */
 const box=$('#qbody');
-if(box){
-  const cats=JSON.parse($('#qcats').textContent);
+if(box&&D){
   let st={};
   const dots=n=>`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
-  const nav=back=>`<div class="qnav">${back?'<button data-back>→ חזרה</button>':''}<button data-restart>להתחיל מחדש</button></div>`;
+  const nav=`<div class="qnav"><button data-back>→ חזרה</button><button data-restart>להתחיל מחדש</button></div>`;
   function step(){
-    if(!st.c){
-      box.innerHTML=`${dots(0)}<div class="qstep">1. מה אתה רוצה לעשות?</div><div class="opts">${cats.map(c=>`<button data-c="${c.id}">${c.ask}</button>`).join('')}</div>`;
-    }else if(st.f==null){
-      box.innerHTML=`${dots(1)}<div class="qstep">2. כמה חשוב שיהיה חינמי?</div><div class="opts big"><button data-f="1">רק חינמי (או עם גרסה חינמית)</button><button data-f="0">לא משנה, מוכן לשלם</button></div>${nav(1)}`;
-    }else if(st.h==null){
-      box.innerHTML=`${dots(2)}<div class="qstep">3. צריך שהכלי יעבוד בעברית?</div><div class="opts big"><button data-h="1">כן, אני רוצה לעבוד בעברית</button><button data-h="0">לא משנה, אנגלית זה בסדר</button></div>${nav(1)}`;
-    }else result();
-  }
-  function result(){
-    const all=$$(`.cat[data-c="${st.c}"] .card`);
-    const fit=c=>(st.f!=='1'||c.dataset.f==='1')&&(st.h!=='1'||c.dataset.he==='1');
-    let list=all.filter(fit), note='';
-    if(!list.length){list=all;note='לא מצאנו כלי שעונה על כל הדרישות, אז אלה האפשרויות הכי קרובות.';}
-    list.sort((a,b)=>(b.dataset.p-a.dataset.p)||(fit(b)-fit(a)));
-    const cat=cats.find(c=>c.id===st.c);
-    box.innerHTML=`<div class="qstep">ההמלצות שלנו בשבילך</div>${note?`<p class="qnote">${note}</p>`:''}<div class="grid qres c" style="--h:${cat.h}"></div><div class="qnav c" style="--h:${cat.h}"><a class="go" href="/${cat.id}/">לכל כלי ה${cat.name} ←</a><button data-restart>להתחיל מחדש</button></div>`;
-    const g=box.querySelector('.qres');
-    for(const c of list.slice(0,3)){const k=c.cloneNode(true);k.hidden=false;g.append(k)}
+    if(!st.c) box.innerHTML=`${dots(0)}<div class="qstep">1. מה אתה רוצה לעשות?</div><div class="opts">${D.cats.map(c=>`<button data-c="${c.id}">${esc(c.ask)}</button>`).join('')}</div>`;
+    else if(st.f==null) box.innerHTML=`${dots(1)}<div class="qstep">2. כמה חשוב שיהיה חינמי?</div><div class="opts big"><button data-f="1">רק חינמי (או עם גרסה חינמית)</button><button data-f="0">לא משנה, מוכן לשלם</button></div>${nav}`;
+    else if(st.h==null) box.innerHTML=`${dots(2)}<div class="qstep">3. צריך שהכלי יעבוד בעברית?</div><div class="opts big"><button data-h="1">כן, אני רוצה לעבוד בעברית</button><button data-h="0">לא משנה, אנגלית זה בסדר</button></div>${nav}`;
+    else{
+      const all=D.tools.filter(t=>t.cat===st.c);
+      const fit=t=>(st.f!=='1'||t.free)&&(st.h!=='1'||t.hebrew);
+      let list=all.filter(fit), note='';
+      if(!list.length){list=all;note='<p class="qnote">לא מצאנו כלי שעונה על כל הדרישות, אז אלה האפשרויות הכי קרובות.</p>'}
+      list.sort((a,b)=>(b.pick|0)-(a.pick|0)||fit(b)-fit(a));
+      const c=CAT[st.c];
+      box.innerHTML=`<div class="qstep">ההמלצות שלנו בשבילך</div>${note}<div class="grid">${list.slice(0,3).map(t=>card(t)).join('')}</div><div class="qnav"><a class="go solid" href="/${c.id}/">לכל כלי ה${esc(c.name)} ←</a><button data-restart>להתחיל מחדש</button></div>`;
+    }
   }
   box.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -63,6 +77,7 @@ if(box){
     else if(b.dataset.h)st.h=b.dataset.h;
     else if('back' in b.dataset){if(st.h!=null)st.h=null;else if(st.f!=null)st.f=null;else st.c=null}
     else if('restart' in b.dataset)st={};
+    else return;
     step();
     $('#quiz').scrollIntoView({behavior:'smooth',block:'start'});
   });

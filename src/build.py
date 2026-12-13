@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
+VER = "4"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -70,148 +71,114 @@ def head(title, desc, path, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v={LASTMOD}">
+<link rel="stylesheet" href="/assets/style.css?v={VER}">
 {ga}{extra}
 </head>
 <body>'''
 
 def nav():
-    return f'''<div class="wrap nav">
+    return f"""<header class="top"><div class="wrap nav">
   <a class="logo" href="/">{LOGO}AI במקום אחד</a>
-  <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/#all">כל הכלים</a></nav>
-</div>'''
+  <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/#cats">כל הקטגוריות</a></nav>
+</div></header>"""
+
+def count(cid):
+    return sum(1 for t in T if t["cat"] == cid)
 
 def card(t):
-    c = CAT[t["cat"]]
     host = urlparse(t["url"]).netloc
-    s = " ".join([t["name"], t["desc"], c["name"], c["alias"], "עברית" if t["hebrew"] else "", "חינם חינמי" if t["free"] else ""]).lower()
-    tags = f'<span class="tag{" free" if t["free"] else ""}">{"יש גרסה חינמית" if t["free"] else "בתשלום"}</span>'
-    if t["hebrew"]:
-        tags += '<span class="tag he">עובד בעברית</span>'
+    tags = f'<span>{"יש גרסה חינמית" if t["free"] else "בתשלום"}</span>' + ('<span>עובד בעברית</span>' if t["hebrew"] else "")
     pick = '<span class="pick">הבחירה שלנו</span>' if t.get("pick") else ""
-    return f'''<article class="card{" top" if t.get("pick") else ""}" data-s="{e(s)}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}" data-p="{int(bool(t.get("pick")))}">
+    return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}">
 <h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}</h3>
 <p>{e(t["desc"])}</p>
-<div class="tags">{tags}</div>
-<a class="go" href="{e(t["url"])}" target="_blank" rel="noopener">לאתר של {e(t["name"])} ←</a>
-</article>'''
+<div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(t["url"])}" target="_blank" rel="noopener">לאתר ←</a></div>
+</article>"""
 
-def section(c, link=True):
-    ts = [t for t in T if t["cat"] == c["id"]]
-    title = f'<a href="/{c["id"]}/">{e(c["name"])}</a>' if link else e(c["name"])
-    more = f'<a class="more" href="/{c["id"]}/">לדף הקטגוריה ←</a>' if link else ""
-    return f'''<section class="cat c" style="--h:{c["h"]}" data-c="{c["id"]}" id="{c["id"]}">
-<div class="cat-h">{icon(c["id"])}<h2>{title}</h2><p>{e(c["desc"])}</p>{more}</div>
-<div class="grid">{"".join(card(t) for t in ts)}</div>
-</section>'''
+def ccards():
+    return "".join(f"""<a class="ccard" href="/{c["id"]}/"><span class="ci">{icon(c["id"])}</span><div><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
 
-def tiles(exclude=None):
-    out = []
-    for c in C:
-        if c["id"] == exclude: continue
-        n = sum(1 for t in T if t["cat"] == c["id"])
-        out.append(f'<a class="tile" style="--h:{c["h"]}" href="/{c["id"]}/"><b>{e(c["name"])}</b><span>{n} כלים</span></a>')
-    return "".join(out)
+def pills(exclude=None):
+    return "".join(f'<a href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
 
-def bar(current=None, search=True):
-    chips = f'<a href="/#all"{" aria-current=page" if current is None else ""}>הכול</a>' + "".join(
-        f'<a class="c" style="--h:{c["h"]}" href="/{c["id"]}/"{" aria-current=page" if current == c["id"] else ""}><i></i>{e(c["name"])}</a>' for c in C)
-    s = '''<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-<input id="q" type="search" placeholder="מה אתה צריך? למשל: מצגת, תמלול, אתר…" aria-label="חיפוש כלים" autocomplete="off"></label>''' if search else ""
-    return f'''<div class="bar" id="all"><div class="wrap">
-<div class="row">{s}<label class="chk"><input type="checkbox" id="fr"> רק חינמיים</label><label class="chk"><input type="checkbox" id="he"> רק בעברית</label></div>
-<nav class="chips" aria-label="קטגוריות">{chips}</nav>
-<div class="count" id="count"></div>
-</div></div>'''
-
-EMPTY = '<div class="empty" id="empty" hidden>לא מצאנו כלי שמתאים לחיפוש.<br><button id="reset" class="go" style="margin:14px auto 0;border:0;cursor:pointer;font:inherit;--a:var(--coral)">ניקוי החיפוש והסינון</button></div>'
 NOTE = '<p class="note">התווית "עובד בעברית" מסמנת כלים שאפשר לכתוב להם בעברית ולקבל תוצאה טובה. התמיכה משתנה מכלי לכלי, ולכן כדאי לנסות בעצמכם.</p>'
 
 def footer():
-    return f'''<footer><div class="wrap">
+    return f"""<footer><div class="wrap">
 <p><strong>AI במקום אחד</strong> · מדריך עצמאי בעברית, ללא קשר לחברות שמופיעות בו.</p>
 <p>המידע נכון ל{UPDATED}. מחירים ותוכניות חינמיות משתנים לעיתים קרובות, לכן כדאי לבדוק באתר של כל כלי לפני הרשמה.</p>
 </div></footer>
-<script src="/assets/app.js?v={LASTMOD}"></script>
+<script src="/assets/app.js?v={VER}"></script>
 </body>
 </html>
-'''
+"""
+
+def data_json():
+    d = {"cats": [{"id": c["id"], "name": c["name"], "alias": c["alias"], "ask": ASK[c["id"]]} for c in C],
+         "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T]}
+    return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 def home():
-    qcats = json.dumps([{"id": c["id"], "h": c["h"], "name": c["name"], "ask": ASK[c["id"]]} for c in C], ensure_ascii=False)
     return head("AI במקום אחד: כל כלי הבינה המלאכותית הטובים לפי קטגוריות",
-                "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + f'''
-<header class="hero">
-{nav()}
-<div class="wrap intro">
-  <div>
-    <h1>הכלי הנכון לכל משימה, <span>בלי לחפש בעשרות אתרים</span></h1>
-    <p>ריכזנו את כלי הבינה המלאכותית הטובים ביותר היום, מסודרים לפי מה שצריך לעשות. בוחרים קטגוריה, מחפשים לפי צורך, או עונים על שלוש שאלות ומקבלים המלצה.</p>
-  </div>
-  <nav class="tiles" aria-label="קטגוריות">{tiles()}</nav>
-</div>
-</header>
-
-<section class="wrap quiz" id="quiz">
-<div class="qbox">
-  <div class="qhead"><h2>איזה כלי מתאים לי?</h2><p>שלוש שאלות קצרות, והמלצה אישית בסוף.</p></div>
-  <div id="qbody" aria-live="polite"></div>
-</div>
-<script type="application/json" id="qcats">{qcats}</script>
+                "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
+<section class="hero wrap">
+  <h1>הכלי הנכון לכל משימה, <span>במקום אחד</span></h1>
+  <p>{len(T)} כלי הבינה המלאכותית הטובים ביותר היום, מסודרים ב-{len(C)} קטגוריות. בוחרים קטגוריה, מחפשים, או עונים על שלוש שאלות ומקבלים המלצה.</p>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+  <input id="q" type="search" placeholder="מה אתה צריך? למשל: מצגת, תמלול, אתר…" aria-label="חיפוש כלים" autocomplete="off"></label>
+  <div class="hint">נסו: <button data-try="מצגת">מצגת</button><button data-try="וידאו">וידאו</button><button data-try="עברית">עברית</button><button data-try="לוגו">לוגו</button></div>
 </section>
 
-{bar()}
-<main class="wrap">
-{"".join(section(c) for c in C)}
-{EMPTY}
-{NOTE}
-</main>
-''' + footer()
+<section class="results" id="results" hidden aria-live="polite"></section>
+
+<section class="cats wrap" id="cats">
+  <div class="sh"><h2>קטגוריות</h2><p>בחרו מה אתם רוצים לעשות</p></div>
+  <nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav>
+</section>
+
+<section class="quiz" id="quiz"><div class="wrap">
+  <div class="qhead"><h2>איזה כלי מתאים לי?</h2><p>שלוש שאלות קצרות, והמלצה אישית בסוף.</p></div>
+  <div id="qbody" aria-live="polite"></div>
+</div></section>
+<script type="application/json" id="data">{data_json()}</script>
+""" + footer()
 
 def cat_page(c):
-    n = sum(1 for t in T if t["cat"] == c["id"])
-    title = f'{c["h1"]}: {n} הכלים הטובים ביותר ב-2026 | AI במקום אחד'
-    desc = c["intro"][:155]
-    return head(title, desc, f'/{c["id"]}/') + f'''
-<header class="hero c" style="--h:{c["h"]}">
-{nav()}
-<div class="wrap intro solo">
-  <div>
-    <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
-    <h1>{e(c["h1"])}</h1>
-    <p>{e(c["intro"])}</p>
-  </div>
-  {icon(c["id"], 'class="hero-ico"')}
-</div>
-</header>
-{bar(c["id"], search=False)}
+    n = count(c["id"])
+    ts = [t for t in T if t["cat"] == c["id"]]
+    return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | AI במקום אחד', c["intro"][:155], f'/{c["id"]}/') + nav() + f"""
+<section class="phead wrap">
+  <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
+  <div class="ptitle"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
+  <p>{e(c["intro"])}</p>
+</section>
 <main class="wrap">
-{section(c, link=False)}
-{EMPTY}
-{NOTE}
-<div class="others"><h2>קטגוריות נוספות</h2><div class="tiles">{tiles(c["id"])}</div></div>
+  <div class="filters">
+    <label class="tog"><input type="checkbox" id="fr"> רק חינמיים</label>
+    <label class="tog"><input type="checkbox" id="he"> רק בעברית</label>
+    <span class="count" id="count">{n} כלים</span>
+  </div>
+  <div class="grid">{"".join(card(t) for t in ts)}</div>
+  <div class="empty" id="empty" hidden>אין כלי שעונה על הסינון בקטגוריה הזו. נסו להסיר אחד מהסינונים.</div>
+  {NOTE}
+  <div class="others"><h2>קטגוריות נוספות</h2><div class="pills">{pills(c["id"])}</div></div>
 </main>
-''' + footer()
+""" + footer()
+
+def notfound():
+    return head("הדף לא נמצא | AI במקום אחד", "הדף שחיפשת לא קיים. חזרו לדף הבית של AI במקום אחד ומצאו את כלי ה-AI שאתם צריכים.", "/404.html", '<meta name="robots" content="noindex">') + nav() + f"""
+<section class="hero wrap">
+  <h1>הדף הזה <span>לא קיים</span></h1>
+  <p>ייתכן שהקישור ישן או שנפלה טעות בכתובת. אפשר לחזור לדף הבית או לבחור קטגוריה:</p>
+  <p><a class="go solid" href="/">לדף הבית ←</a></p>
+</section>
+<section class="cats wrap"><nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav></section>
+""" + footer()
 
 def write(path, s):
     p = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s)
-
-def notfound():
-    return head("הדף לא נמצא | AI במקום אחד", "הדף שחיפשת לא קיים. חזרו לדף הבית של AI במקום אחד ומצאו את כלי ה-AI שאתם צריכים.", "/404.html", '<meta name="robots" content="noindex">') + f'''
-<header class="hero">
-{nav()}
-<div class="wrap intro">
-  <div>
-    <h1>אופס, <span>הדף הזה לא קיים</span></h1>
-    <p>ייתכן שהקישור ישן או שנפלה טעות בכתובת. אפשר לחזור לדף הבית, או לבחור ישר קטגוריה:</p>
-    <p><a class="go" style="--a:var(--sun);color:#3b2500" href="/">לדף הבית ←</a></p>
-  </div>
-  <nav class="tiles" aria-label="קטגוריות">{tiles()}</nav>
-</div>
-</header>
-''' + footer()
 
 write("404.html", notfound())
 write("index.html", home())
