@@ -135,3 +135,4 @@ footer strong{color:var(--ink)}
 .quiz{background:light-dark(#fff7ec,#1d1a14)}
 .dots i.on{background:#ff6b5b}
 .cats{padding-top:40px}
+.ccard.none{opacity:.45}
