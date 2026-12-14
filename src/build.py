@@ -4,12 +4,14 @@ Run from the repo root:  python3 src/build.py
 import json, html, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from illus import illus
+from guides import GUIDES
+from urllib.parse import quote
 from urllib.parse import urlparse
 
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "10"
+VER = "12"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -49,8 +51,9 @@ def icon(cid, cls=""):
 LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f6e56"/><circle cx="19" cy="21" r="11.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M24.5 15.5 20.6 22.6 13.5 26.5 17.4 19.4z" fill="#ffffff"/><path d="M24.5 15.5 17.4 19.4 20.6 22.6z" fill="#ff6b5b"/><circle cx="19" cy="21" r="1.6" fill="#0f6e56"/><path d="M32 3.5l1.3 3.2 3.2 1.3-3.2 1.3L32 12.5l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#ffc85a"/></svg>'
 FAVICON = "data:image/svg+xml," + LOGO.replace('"', "'").replace("#", "%23").replace("<", "%3C").replace(">", "%3E")
 
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", img="home"):
     url = SITE + path
+    imgurl = f"{SITE}/og/{img}.png"
     ga = ""
     if GA_ID:
         ga = f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
@@ -69,6 +72,11 @@ def head(title, desc, path, extra=""):
 <meta property="og:type" content="website">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="he_IL">
+<meta property="og:image" content="{imgurl}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{imgurl}">
 <link rel="icon" href="{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +89,7 @@ def head(title, desc, path, extra=""):
 def nav():
     return f"""<header class="top"><div class="wrap nav">
   <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/#cats">כל הקטגוריות</a></nav>
+  <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/guides/">מדריכים</a><a href="/#cats">קטגוריות</a></nav>
 </div></header>"""
 
 def count(cid):
@@ -139,6 +147,11 @@ def home():
   <nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav>
 </section>
 
+<section class="cats wrap" id="guides" style="padding-top:0">
+  <div class="sh"><h2>מדריכים</h2><p><a href="/guides/" style="color:var(--acc);text-decoration:none">לכל המדריכים ←</a></p></div>
+  <div class="cgrid">{gcards()}</div>
+</section>
+
 <section class="quiz" id="quiz"><div class="wrap">
   <div class="qhead"><h2>איזה כלי מתאים לי?</h2><p>שלוש שאלות קצרות, והמלצה אישית בסוף.</p></div>
   <div id="qbody" aria-live="polite"></div>
@@ -149,12 +162,13 @@ def home():
 def cat_page(c):
     n = count(c["id"])
     ts = [t for t in T if t["cat"] == c["id"]]
-    return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | מצפן AI', c["intro"][:155], f'/{c["id"]}/') + nav() + f"""
+    return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | מצפן AI', c["intro"][:155], f'/{c["id"]}/', img=c["id"]) + nav() + f"""
 <section class="phead wrap">
   <div class="ptext">
     <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
     <div class="ptitle" style="--h:{c["h"]}"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
     <p>{e(c["intro"])}</p>
+    {share(c["h1"], f'/{c["id"]}/')}
   </div>
   {illus(c["id"], c["h"], "pill-ill")}
 </section>
@@ -181,6 +195,60 @@ def notfound():
 <section class="cats wrap"><nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav></section>
 """ + footer()
 
+
+TOOLS = {t["name"]: t for t in T}
+
+def share(title, path):
+    url = SITE + path
+    wa = "https://wa.me/?text=" + quote(f"{title} - {url}")
+    return f"""<div class="share"><a class="go" href="{wa}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>שיתוף בוואטסאפ</a><button class="go" type="button" data-copy="{url}">העתקת קישור</button></div>"""
+
+def gcards():
+    return "".join(f"""<a class="ccard" style="--h:{g["illus"][1]}" href="/guides/{g["id"]}/">{illus(g["illus"][0], g["illus"][1])}<div class="cb"><b>{e(g["title"])}</b><span>{e(g["short"])}</span><small>לקריאה ←</small></div></a>""" for g in GUIDES)
+
+def block(b):
+    k, v = b
+    if k == "h2": return f"<h2>{e(v)}</h2>"
+    if k == "p": return f"<p>{e(v)}</p>"
+    if k == "tip": return f'<div class="tip"><b>טיפ:</b> {e(v)}</div>'
+    if k == "steps": return "<ol>" + "".join(f"<li>{e(x)}</li>" for x in v) + "</ol>"
+    if k == "tools":
+        missing = [n for n in v if n not in TOOLS]
+        if missing: raise SystemExit(f"unknown tools in guide: {missing}")
+        return '<div class="grid">' + "".join(f'<div style="--h:{CAT[TOOLS[n]["cat"]]["h"]}" class="gw">{card(TOOLS[n])}</div>' for n in v) + "</div>"
+    raise SystemExit(f"unknown block {k}")
+
+def guide_page(g):
+    path = f'/guides/{g["id"]}/'
+    others = [x for x in GUIDES if x["id"] != g["id"]]
+    return head(f'{g["title"]} | מצפן AI', g["desc"], path, img="guide-" + g["id"]) + nav() + f"""
+<section class="phead wrap">
+  <div class="ptext">
+    <div class="crumb"><a href="/">ראשי</a> › <a href="/guides/">מדריכים</a></div>
+    <h1>{e(g["title"])}</h1>
+    <p>{e(g["short"])}</p>
+    {share(g["title"], path)}
+  </div>
+  {illus(g["illus"][0], g["illus"][1], "pill-ill")}
+</section>
+<main class="wrap"><article class="article">
+{"".join(block(b) for b in g["blocks"])}
+</article>
+<p class="note">המידע נכון ל{UPDATED}. מחירים ותכונות של כלים משתנים, לכן כדאי לבדוק באתר של כל כלי.</p>
+<div class="others"><h2>מדריכים נוספים</h2><div class="pills">{"".join(f'<a href="/guides/{x["id"]}/">{e(x["title"])}</a>' for x in others)}</div></div>
+</main>
+""" + footer()
+
+def guides_index():
+    return head("מדריכי AI בעברית | מצפן AI", "מדריכים קצרים ומעשיים בעברית לעבודה עם כלי בינה מלאכותית: כלים חינמיים לסטודנטים, הכנת מצגת עם AI, כלים שעובדים בעברית ועוד.", "/guides/", img="guides") + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › מדריכים</div>
+  <h1>מדריכים</h1>
+  <p>מדריכים קצרים ומעשיים: איזה כלי לבחור, איך להשתמש בו נכון, ואיך להוציא ממנו תוצאה טובה.</p>
+</div></section>
+<main class="wrap cats"><nav class="cgrid" aria-label="מדריכים">{gcards()}</nav></main>
+""" + footer()
+
 def write(path, s):
     p = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -188,9 +256,12 @@ def write(path, s):
 
 write("404.html", notfound())
 write("index.html", home())
+write("guides/index.html", guides_index())
+for g in GUIDES:
+    write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 print("built", len(urls), "pages,", len(T), "tools")

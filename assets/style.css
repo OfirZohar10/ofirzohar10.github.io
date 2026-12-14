@@ -146,3 +146,18 @@ footer strong{color:var(--ink)}
 .pill-ill{width:100%;height:auto;border-radius:20px;display:block}
 @media(max-width:760px){.phead{grid-template-columns:1fr}.pill-ill{order:-1;max-height:180px}}
 @media(max-width:600px){.ccard{padding:0}.cb{padding:10px 12px 12px}.ccard b{font-size:15px}}
+
+/* --- share + articles --- */
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.share .go svg{width:18px;height:18px;margin-inline-end:6px}
+.share .go:first-child{background:#25d366;border-color:#25d366;color:#fff}
+.share .go:first-child:hover{filter:brightness(.95)}
+.ptext h1{font-size:clamp(28px,4vw,40px)}
+.article{max-width:760px}
+.article h2{font-size:24px;margin:36px 0 12px}
+.article p{font-size:17px;line-height:1.75;margin:0 0 14px}
+.article ol{padding-inline-start:22px;margin:0 0 16px;display:grid;gap:8px;font-size:17px;line-height:1.65}
+.article .grid{margin:8px 0 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.gw{display:contents}
+.tip{background:light-dark(#fff7ec,#1d1a14);border:1px solid light-dark(#f6dfbd,#3a3020);border-radius:12px;padding:14px 16px;margin:6px 0 18px;font-size:16px}
+.tip b{color:light-dark(#9a5a00,#ffc85a)}

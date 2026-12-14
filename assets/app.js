@@ -23,7 +23,7 @@ if(q&&D){
   const ok=x=>(!fr.checked||x.free)&&(!he.checked||x.hebrew);
   const run=()=>{
     const t=q.value.trim().toLowerCase();
-    for(const a of $$('.ccard')){
+    for(const a of $$('#cats .ccard')){
       const id=a.getAttribute('href').split('/')[1], all=D.tools.filter(x=>x.cat===id), n=all.filter(ok).length;
       a.querySelector('small').textContent=(fr.checked||he.checked)?`${n} מתוך ${all.length} כלים`:`${all.length} כלים`;
       a.classList.toggle('none',!n);
@@ -59,6 +59,14 @@ if(!q&&fr&&he){
   he.addEventListener('change',run);
   run();
 }
+
+/* ---------- copy link ---------- */
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const old=b.textContent;
+  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='הקישור הועתק ✓'}
+  catch(e){b.textContent=b.dataset.copy}
+  setTimeout(()=>b.textContent=old,2200);
+}));
 
 /* ---------- quiz ---------- */
 const box=$('#qbody');
