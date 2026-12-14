@@ -136,3 +136,13 @@ footer strong{color:var(--ink)}
 .dots i.on{background:#ff6b5b}
 .cats{padding-top:40px}
 .ccard.none{opacity:.45}
+
+/* --- illustrations --- */
+.ccard{flex-direction:column;gap:0;padding:0;overflow:hidden}
+.ccard .ill{display:block;width:100%;height:auto;aspect-ratio:2/1;transition:transform .3s}
+.ccard:hover .ill{transform:scale(1.04)}
+.cb{padding:14px 16px 16px}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(20px,4vw,48px);align-items:center}
+.pill-ill{width:100%;height:auto;border-radius:20px;display:block}
+@media(max-width:760px){.phead{grid-template-columns:1fr}.pill-ill{order:-1;max-height:180px}}
+@media(max-width:600px){.ccard{padding:0}.cb{padding:10px 12px 12px}.ccard b{font-size:15px}}

@@ -1,13 +1,15 @@
 """Builds the site from src/tools.json and src/categories.json.
 Run from the repo root:  python3 src/build.py
 """
-import json, html, os
+import json, html, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from illus import illus
 from urllib.parse import urlparse
 
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "9"
+VER = "10"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -96,7 +98,7 @@ def card(t):
 </article>"""
 
 def ccards():
-    return "".join(f"""<a class="ccard" style="--h:{c["h"]}" href="/{c["id"]}/"><span class="ci">{icon(c["id"])}</span><div><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
+    return "".join(f"""<a class="ccard" style="--h:{c["h"]}" href="/{c["id"]}/">{illus(c["id"], c["h"])}<div class="cb"><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
 
 def pills(exclude=None):
     return "".join(f'<a style="--h:{c["h"]}" href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
@@ -149,9 +151,12 @@ def cat_page(c):
     ts = [t for t in T if t["cat"] == c["id"]]
     return head(f'{c["h1"]}: {n} הכלים הטובים ב-2026 | מצפן AI', c["intro"][:155], f'/{c["id"]}/') + nav() + f"""
 <section class="phead wrap">
-  <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
-  <div class="ptitle" style="--h:{c["h"]}"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
-  <p>{e(c["intro"])}</p>
+  <div class="ptext">
+    <div class="crumb"><a href="/">ראשי</a> › {e(c["name"])}</div>
+    <div class="ptitle" style="--h:{c["h"]}"><span class="ci">{icon(c["id"])}</span><h1>{e(c["h1"])}</h1></div>
+    <p>{e(c["intro"])}</p>
+  </div>
+  {illus(c["id"], c["h"], "pill-ill")}
 </section>
 <main class="wrap">
   <div class="filters">
