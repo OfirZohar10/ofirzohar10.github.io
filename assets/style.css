@@ -179,3 +179,5 @@ footer strong{color:var(--ink)}
 .sendrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sendrow .go{min-height:44px}
 #sent{margin:10px 0 0;color:var(--acc)}
+.login-tip{margin:12px 0 0;padding-top:12px;border-top:1px dashed light-dark(#f0d5ac,#3a3020);font-size:14.5px;color:var(--mute)}
+.login-tip b{color:var(--ink);font-weight:500}

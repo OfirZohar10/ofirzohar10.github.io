@@ -67,6 +67,7 @@ ${alt?`<p class="alt">אולי התכוונת ל: <button type="button" data-tas
 <textarea id="prompt" rows="6" aria-label="השאלה המוכנה">${esc(prompt)}</textarea>
 <div class="sendrow">${tools.map((t,i)=>`<a class="go${i?'':' solid'}" data-send="${esc(t.name)}" href="${esc(sendHref(t.name,prompt))}" target="_blank" rel="noopener">${PREFILL[t.name]?'שליחה ל-':'העתקה ופתיחה ב-'}${esc(t.name)} ←</a>`).join('')}<button class="go" type="button" data-copyp>העתקה בלבד</button></div>
 <p class="pm" id="sent" aria-live="polite"></p>
+<p class="login-tip"><b>פעם ראשונה בכלי?</b> התחברו עם "המשך עם Google". הדפדפן יזכור אתכם, ומהפעם הבאה השאלה תיפתח ישר, בלי התחברות.</p>
 </div>`;
   }
   function run(){
