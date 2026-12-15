@@ -161,3 +161,21 @@ footer strong{color:var(--ink)}
 .gw{display:contents}
 .tip{background:light-dark(#fff7ec,#1d1a14);border:1px solid light-dark(#f6dfbd,#3a3020);border-radius:12px;padding:14px 16px;margin:6px 0 18px;font-size:16px}
 .tip b{color:light-dark(#9a5a00,#ffc85a)}
+
+/* --- smart search --- */
+.results{padding-top:32px}
+.tbox{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.tlabel{font-size:14px;color:var(--acc);font-weight:500}
+.tbox h2{font-size:clamp(24px,3vw,30px);margin:4px 0 8px}
+.why{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.alt{margin:-6px 0 16px;font-size:15px;color:var(--mute)}
+.alt button{font:inherit;border:1px solid var(--rule);background:var(--soft);border-radius:20px;padding:4px 12px;cursor:pointer;color:var(--acc)}
+.tbox .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.pbox{margin-top:16px;background:light-dark(#fff7ec,#1d1a14);border:1px solid light-dark(#f6dfbd,#3a3020);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.pbox h3{font-size:20px}
+.pm{color:var(--mute);font-size:15px;margin:6px 0 12px}
+.pbox textarea{width:100%;font:inherit;font-size:16px;line-height:1.6;padding:12px 14px;border:1.5px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+.pbox textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-t)}
+.sendrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sendrow .go{min-height:44px}
+#sent{margin:10px 0 0;color:var(--acc)}

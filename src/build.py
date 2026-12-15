@@ -11,13 +11,18 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "12"
+VER = "16"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
 T = json.load(open(os.path.join(ROOT, "src/tools.json"), encoding="utf-8"))
+TASKS = json.load(open(os.path.join(ROOT, "src/tasks.json"), encoding="utf-8"))
+_names = {t["name"] for t in T}
+for _k in TASKS:
+    _bad = [n for n in _k["t"] if n not in _names]
+    if _bad: raise SystemExit(f"unknown tools in task {_k['n']}: {_bad}")
 CAT = {c["id"]: c for c in C}
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -125,7 +130,8 @@ def footer():
 
 def data_json():
     d = {"cats": [{"id": c["id"], "name": c["name"], "alias": c["alias"], "ask": ASK[c["id"]]} for c in C],
-         "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T]}
+         "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T],
+         "tasks": TASKS}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 def home():
@@ -133,10 +139,10 @@ def home():
                 "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
 <section class="hero"><div class="deco" aria-hidden="true"><span class="bub b0" style="--h:22">{icon('slides')}</span><span class="bub b1" style="--h:318">{icon('images')}</span><span class="bub b2" style="--h:4">{icon('video')}</span><span class="bub b3" style="--h:45">{icon('audio')}</span><span class="bub b4" style="--h:228">{icon('coding')}</span><span class="bub b5" style="--h:212">{icon('websites')}</span></div><div class="wrap">
   <h1>מוצאים את כלי ה-AI <span>שמתאים בדיוק לכם</span></h1>
-  <p>{len(T)} כלי הבינה המלאכותית הטובים ביותר היום, מסודרים ב-{len(C)} קטגוריות. בוחרים קטגוריה, מחפשים, או עונים על שלוש שאלות ומקבלים המלצה.</p>
+  <p>{len(T)} כלי הבינה המלאכותית הטובים ביותר היום, מסודרים ב-{len(C)} קטגוריות. כותבים מה רוצים לעשות, במילים שלכם, ומקבלים את הכלי הכי מתאים ושאלה מוכנה לשליחה.</p>
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-  <input id="q" type="search" placeholder="מה אתה צריך? למשל: מצגת, תמלול, אתר…" aria-label="חיפוש כלים" autocomplete="off"></label>
-  <div class="hint">נסו: <button data-try="מצגת">מצגת</button><button data-try="וידאו">וידאו</button><button data-try="עברית">עברית</button><button data-try="לוגו">לוגו</button></div>
+  <input id="q" type="search" placeholder="מה אתה רוצה לעשות? למשל: לתכנן טיול לפריז" aria-label="חיפוש כלים" autocomplete="off"></label>
+  <div class="hint">נסו: <button data-try="תכנון טיול לפריז">תכנון טיול לפריז</button><button data-try="קורות חיים למשרה ראשונה">קורות חיים</button><button data-try="לוגו למספרה">לוגו למספרה</button><button data-try="שיר ליום הולדת של אמא">שיר ליום הולדת</button></div>
   <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק עם גרסה חינמית</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
 </div></section>
 

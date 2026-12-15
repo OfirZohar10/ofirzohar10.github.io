@@ -5,44 +5,109 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const D=$('#data')?JSON.parse($('#data').textContent):null;
 const CAT=D?Object.fromEntries(D.cats.map(c=>[c.id,c])):{};
 
-function card(t,showCat){
+function card(t,showCat,badge){
   const host=new URL(t.url).hostname;
   const tags=`<span>${t.free?'חינם + בתשלום':'בתשלום'}</span>${t.hebrew?'<span>עובד בעברית</span>':''}`;
   return `<article class="card${t.pick?' top':''}">
-<h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${t.pick?'<span class="pick">הבחירה שלנו</span>':''}</h3>
+<h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${badge?`<span class="pick">${badge}</span>`:(t.pick&&!showCat?'<span class="pick">הבחירה שלנו</span>':'')}</h3>
 ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
 <p>${esc(t.desc)}</p>
 <div class="foot"><div class="tags">${tags}</div><a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">לאתר ←</a></div>
 </article>`;
 }
 
-/* ---------- home search + filters ---------- */
+/* ---------- smart search (tasks) + filters ---------- */
 const q=$('#q'), fr=$('#fr'), he=$('#he');
 if(q&&D){
   const res=$('#results'), cats=$('#cats');
+  const BY=Object.fromEntries(D.tools.map(t=>[t.name,t]));
+  const PREFILL={'ChatGPT':'https://chatgpt.com/?q=','ChatGPT Images':'https://chatgpt.com/?q=','Claude':'https://claude.ai/new?q=','Perplexity':'https://www.perplexity.ai/search?q='};
+  const norm=s=>s.toLowerCase().replace(/["'״׳`.,!?;:()\[\]\-–—\/\\]/g,' ').replace(/\s+/g,' ').trim();
+  const vars=t=>{const v=[t];let x=t;for(let i=0;i<2&&x.length>3&&'והבלמשכ'.includes(x[0]);i++){x=x.slice(1);v.push(x)}return v};
+  const TASKS=D.tasks.map((t,i)=>({...t,i,nk:t.k.map(norm)}));
+  const GENERIC={n:'המשימה שלך',w:'לא מצאנו כלי ייעודי למשימה הזו, אבל עוזר כללי מתאים כמעט לכל דבר: הוא יכול לכתוב, להסביר, לתכנן ולחפש רעיונות.',t:['ChatGPT','Claude','Gemini'],p:'{q}\nענה בעברית, בצורה ברורה ומסודרת. אם חסר לך מידע, שאל אותי קודם.'};
   const ok=x=>(!fr.checked||x.free)&&(!he.checked||x.hebrew);
-  const run=()=>{
-    const t=q.value.trim().toLowerCase();
+  let forced=null;
+
+  function score(t,nq,toks){
+    let s=0;
+    for(const k of t.nk){
+      if(k.includes(' ')){if(nq.includes(k))s+=3;continue}
+      for(const tv of toks){
+        if(tv.some(v=>v===k)){s+=2;break}
+        if(k.length>=4&&tv.some(v=>v.length>=4&&(v.startsWith(k)||k.startsWith(v)))){s+=1;break}
+      }
+    }
+    return s;
+  }
+  function counts(){
     for(const a of $$('#cats .ccard')){
-      const id=a.getAttribute('href').split('/')[1], all=D.tools.filter(x=>x.cat===id), n=all.filter(ok).length;
+      const id=a.getAttribute('href').split('/')[1].split('?')[0], all=D.tools.filter(x=>x.cat===id), n=all.filter(ok).length;
       a.querySelector('small').textContent=(fr.checked||he.checked)?`${n} מתוך ${all.length} כלים`:`${all.length} כלים`;
       a.classList.toggle('none',!n);
       const qs=[fr.checked?'free=1':'',he.checked?'he=1':''].filter(Boolean).join('&');
       a.href=`/${id}/`+(qs?'?'+qs:'');
     }
-    if(!t){res.hidden=true;cats.hidden=false;return}
-    const hits=D.tools.filter(x=>ok(x)&&(x.name+' '+x.desc+' '+CAT[x.cat].name+' '+CAT[x.cat].alias+(x.hebrew?' עברית':'')+(x.free?' חינם חינמי':'')).toLowerCase().includes(t));
-    hits.sort((a,b)=>(b.pick|0)-(a.pick|0));
+  }
+  function sendHref(name,text){return PREFILL[name]?PREFILL[name]+encodeURIComponent(text):BY[name].url}
+  function taskBlock(task,raw,alt){
+    const tools=task.t.map(n=>BY[n]);
+    const prompt=task.p.replace('{q}',raw);
+    const badges=['הכי מתאים','אפשרות נוספת','אפשרות נוספת'];
+    return `<div class="tbox">
+<div class="tlabel">${task===GENERIC?'לא זיהינו משימה מוכרת':'המשימה שזיהינו'}</div>
+<h2>${esc(task.n)}</h2>
+<p class="why">${esc(task.w)}</p>
+${alt?`<p class="alt">אולי התכוונת ל: <button type="button" data-task="${alt.i}">${esc(alt.n)}</button></p>`:''}
+<div class="grid">${tools.map((t,i)=>card(t,true,badges[i])).join('')}</div>
+</div>
+<div class="pbox">
+<h3>השאלה המוכנה שלך</h3>
+<p class="pm">כתבנו לך שאלה מפורטת שתביא תשובה טובה יותר. אפשר לערוך אותה, ואז ללחוץ: הלחיצה מעתיקה את השאלה ופותחת את הכלי.</p>
+<textarea id="prompt" rows="6" aria-label="השאלה המוכנה">${esc(prompt)}</textarea>
+<div class="sendrow">${tools.map((t,i)=>`<a class="go${i?'':' solid'}" data-send="${esc(t.name)}" href="${esc(sendHref(t.name,prompt))}" target="_blank" rel="noopener">${PREFILL[t.name]?'שליחה ל-':'העתקה ופתיחה ב-'}${esc(t.name)} ←</a>`).join('')}<button class="go" type="button" data-copyp>העתקה בלבד</button></div>
+<p class="pm" id="sent" aria-live="polite"></p>
+</div>`;
+  }
+  function run(){
+    counts();
+    const raw=q.value.trim(), nq=norm(raw);
+    if(nq.length<2){res.hidden=true;cats.hidden=false;forced=null;return}
+    const toks=nq.split(' ').map(vars);
+    const ranked=TASKS.map(t=>({t,s:score(t,nq,toks)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+    let task=forced!=null?TASKS[forced]:(ranked[0]&&ranked[0].t);
+    const alt=ranked.find(x=>x.t!==task&&x.s>=((ranked[0]||{}).s||0)*0.6);
+    const hits=D.tools.filter(x=>ok(x)&&(x.name+' '+x.desc+' '+CAT[x.cat].name+' '+CAT[x.cat].alias).toLowerCase().includes(nq));
+    const nameHit=D.tools.some(x=>x.name.toLowerCase()===nq);
+    if(nameHit) task=null;
+    if(!task&&!hits.length) task=GENERIC;
+    const more=hits.filter(x=>!task||!task.t.includes(x.name)).sort((a,b)=>(b.pick|0)-(a.pick|0)).slice(0,task?6:30);
     res.hidden=false;cats.hidden=true;
-    res.innerHTML=`<div class="wrap"><div class="sh"><h2>תוצאות חיפוש</h2><p>${hits.length?hits.length+' כלים':''}</p></div>`+
-      (hits.length?`<div class="grid">${hits.map(x=>card(x,true)).join('')}</div>`:`<div class="empty">לא מצאנו כלי שמתאים. נסו מילה אחרת או הסירו סינון.</div>`)+
-      `<p><button class="go" id="clear">חזרה לכל הקטגוריות</button></p></div>`;
-  };
-  q.addEventListener('input',run);
+    res.innerHTML=`<div class="wrap">${task?taskBlock(task,raw,alt&&alt.t):''}`+
+      (more.length?`<div class="sh" style="margin-top:28px"><h2>${task?'כלים נוספים שקשורים לחיפוש':'תוצאות חיפוש'}</h2><p>${more.length} כלים</p></div><div class="grid">${more.map(x=>card(x,true)).join('')}</div>`:'')+
+      `<p style="margin-top:24px"><button class="go" type="button" id="clear">חזרה לכל הקטגוריות</button></p></div>`;
+  }
+  let tm;
+  q.addEventListener('input',()=>{forced=null;clearTimeout(tm);tm=setTimeout(run,180)});
+  q.closest('label').addEventListener('submit',e=>e.preventDefault());
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);run()}});
   fr.addEventListener('change',run);
   he.addEventListener('change',run);
-  res.addEventListener('click',e=>{if(e.target.id==='clear'){q.value='';run();q.focus()}});
-  $$('[data-try]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.try;run()}));
+  res.addEventListener('input',e=>{
+    if(e.target.id!=='prompt')return;
+    for(const a of res.querySelectorAll('[data-send]'))a.href=sendHref(a.dataset.send,e.target.value);
+  });
+  res.addEventListener('click',async e=>{
+    const el=e.target.closest('button,a');if(!el)return;
+    if(el.id==='clear'){q.value='';forced=null;run();q.focus();return}
+    if(el.dataset.task){forced=+el.dataset.task;run();res.scrollIntoView({behavior:'smooth'});return}
+    if('send' in el.dataset||'copyp' in el.dataset){
+      const text=$('#prompt').value, msg=$('#sent');
+      try{await navigator.clipboard.writeText(text);msg.textContent='השאלה הועתקה ✓'+('send' in el.dataset?' אם היא לא מופיעה בכלי, הדביקו אותה עם Ctrl+V (בטלפון: לחיצה ארוכה ← הדבקה).':'')}
+      catch(x){msg.textContent='לא הצלחנו להעתיק אוטומטית. סמנו את השאלה והעתיקו ידנית.'}
+    }
+  });
+  $$('[data-try]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.try;forced=null;run()}));
   run();
 }
 
