@@ -30,6 +30,7 @@ svg.ill{{width:540px;height:270px;border-radius:28px;box-shadow:0 20px 40px -24p
 
 JOBS = [("home", page("כל כלי ה-AI הטובים, במקום אחד", f"{len(T)} כלים ב-{len(C)} קטגוריות, בעברית, עם סינון לכלים חינמיים", "assistants", 160, "המדריך לכלי בינה מלאכותית")),
         ("guides", page("מדריכי AI בעברית", "מדריכים קצרים ומעשיים לעבודה עם כלי בינה מלאכותית", "learning", 95, "מדריכים"))]
+JOBS.append(("news", page("חדש ב-AI", "העדכונים החשובים בכלי הבינה המלאכותית, בקצרה ובעברית", "automation", 125, "מתעדכן כל הזמן")))
 for c in C:
     n = sum(1 for t in T if t["cat"] == c["id"])
     JOBS.append((c["id"], page(c["h1"], f'{n} הכלים הטובים ביותר, עם המלצה ותווית חינם ועברית', c["id"], c["h"], c["name"])))
@@ -45,7 +46,17 @@ async def main():
         for name, doc in JOBS:
             await pg.set_content(doc)
             await pg.screenshot(path=os.path.join(ROOT, "og", name + ".png"))
+        # app icons
+        os.makedirs(os.path.join(ROOT, "icons"), exist_ok=True)
+        mark = LOGO.replace('width="64" height="64"', 'width="100%" height="100%"')
+        for name, size, pad, rx in [("icon-192", 192, 0, 0), ("icon-512", 512, 0, 0), ("apple-touch-icon", 180, 0, 0)]:
+            await pg.set_viewport_size({"width": size, "height": size})
+            await pg.set_content(f'<body style="margin:0;background:transparent">{mark}</body>')
+            await pg.screenshot(path=os.path.join(ROOT, "icons", name + ".png"), omit_background=(name != "apple-touch-icon"))
+        await pg.set_viewport_size({"width": 512, "height": 512})
+        await pg.set_content(f'<body style="margin:0;background:#0f6e56;display:grid;place-items:center;height:512px"><div style="width:330px;height:330px">{mark}</div></body>')
+        await pg.screenshot(path=os.path.join(ROOT, "icons", "icon-maskable-512.png"))
         await b.close()
-    print("rendered", len(JOBS), "images")
+    print("rendered", len(JOBS), "images + icons")
 
 asyncio.run(main())

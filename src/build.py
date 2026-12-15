@@ -11,13 +11,14 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "17"
+VER = "18"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
 T = json.load(open(os.path.join(ROOT, "src/tools.json"), encoding="utf-8"))
+NEWS = sorted(json.load(open(os.path.join(ROOT, "src/news.json"), encoding="utf-8")), key=lambda n: n["date"], reverse=True)
 TASKS = json.load(open(os.path.join(ROOT, "src/tasks.json"), encoding="utf-8"))
 _names = {t["name"] for t in T}
 for _k in TASKS:
@@ -83,6 +84,11 @@ def head(title, desc, path, extra="", img="home"):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{imgurl}">
 <link rel="icon" href="{FAVICON}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f6e56">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מצפן AI">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -94,7 +100,9 @@ def head(title, desc, path, extra="", img="home"):
 def nav():
     return f"""<header class="top"><div class="wrap nav">
   <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/#quiz">איזה כלי מתאים לי?</a><a href="/guides/">מדריכים</a><a href="/#cats">קטגוריות</a></nav>
+  <nav><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/#quiz">איזה כלי מתאים לי?</a>
+    <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
+    <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button></nav>
 </div></header>"""
 
 def count(cid):
@@ -104,8 +112,8 @@ def card(t):
     host = urlparse(t["url"]).netloc
     tags = f'<span>{"חינם + בתשלום" if t["free"] else "בתשלום"}</span>' + ('<span>עובד בעברית</span>' if t["hebrew"] else "")
     pick = '<span class="pick">הבחירה שלנו</span>' if t.get("pick") else ""
-    return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}">
-<h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}</h3>
+    return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}" data-name="{e(t["name"])}">
+<h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}<button class="fav" type="button" data-fav="{e(t["name"])}" aria-pressed="false" aria-label="שמירת {e(t["name"])} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>{e(t["desc"])}</p>
 <div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(t["url"])}" target="_blank" rel="noopener">לאתר ←</a></div>
 </article>"""
@@ -122,7 +130,19 @@ def footer():
     return f"""<footer><div class="wrap">
 <p><strong>מצפן AI</strong> · מדריך עצמאי בעברית, ללא קשר לחברות שמופיעות בו.</p>
 <p>המידע נכון ל{UPDATED}. מחירים ותוכניות חינמיות משתנים לעיתים קרובות, לכן כדאי לבדוק באתר של כל כלי לפני הרשמה.</p>
+<p>האתר מתעדכן באופן שוטף · עדכון אחרון: {dmy(NEWS[0]["date"])} · <a href="/news/">חדש ב-AI</a></p>
 </div></footer>
+<dialog id="installHelp" aria-labelledby="ih-t">
+  <h2 id="ih-t">התקנת מצפן AI בטלפון</h2>
+  <p>האתר עובד כמו אפליקציה: אייקון במסך הבית, פתיחה במסך מלא, ועבודה גם בלי אינטרנט.</p>
+  <h3>באייפון (Safari)</h3>
+  <ol><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה).</li><li>בוחרים "הוספה למסך הבית".</li><li>לוחצים "הוספה".</li></ol>
+  <h3>באנדרואיד (Chrome)</h3>
+  <ol><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית".</li></ol>
+  <h3>במחשב (Chrome או Edge)</h3>
+  <ol><li>לוחצים על סמל ההתקנה בצד שורת הכתובת.</li></ol>
+  <form method="dialog"><button class="go solid">הבנתי</button></form>
+</dialog>
 <script src="/assets/app.js?v={VER}"></script>
 </body>
 </html>
@@ -138,6 +158,7 @@ def home():
     return head("מצפן AI: כל כלי הבינה המלאכותית הטובים, בעברית ולפי קטגוריות",
                 "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
 <section class="hero"><div class="deco" aria-hidden="true"><span class="bub b0" style="--h:22">{icon('slides')}</span><span class="bub b1" style="--h:318">{icon('images')}</span><span class="bub b2" style="--h:4">{icon('video')}</span><span class="bub b3" style="--h:45">{icon('audio')}</span><span class="bub b4" style="--h:228">{icon('coding')}</span><span class="bub b5" style="--h:212">{icon('websites')}</span></div><div class="wrap">
+  <a class="live" href="/news/"><i></i>עודכן {dmy(NEWS[0]["date"])} · {e(NEWS[0]["title"])}</a>
   <h1>מוצאים את כלי ה-AI <span>שמתאים בדיוק לכם</span></h1>
   <p>{len(T)} כלי הבינה המלאכותית הטובים ביותר היום, מסודרים ב-{len(C)} קטגוריות. כותבים מה רוצים לעשות, במילים שלכם, ומקבלים את הכלי הכי מתאים ושאלה מוכנה לשליחה.</p>
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
@@ -151,6 +172,11 @@ def home():
 <section class="cats wrap" id="cats">
   <div class="sh"><h2>קטגוריות</h2><p>בחרו מה אתם רוצים לעשות</p></div>
   <nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav>
+</section>
+
+<section class="cats wrap" id="news" style="padding-top:0">
+  <div class="sh"><h2>חדש ב-AI</h2><p><a href="/news/" style="color:var(--acc);text-decoration:none">לכל העדכונים ←</a></p></div>
+  <div class="newsgrid">{"".join(news_item(n) for n in home_news())}</div>
 </section>
 
 <section class="cats wrap" id="guides" style="padding-top:0">
@@ -255,6 +281,46 @@ def guides_index():
 <main class="wrap cats"><nav class="cgrid" aria-label="מדריכים">{gcards()}</nav></main>
 """ + footer()
 
+def dmy(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)}.{int(m)}.{y}"
+
+def news_item(n):
+    t = TOOLS.get(n.get("tool", ""))
+    tl = f'<a href="/{t["cat"]}/">{e(t["name"])}</a> · ' if t else ""
+    return f"""<article class="news"><time datetime="{n["date"]}">{dmy(n["date"])}</time><h3>{e(n["title"])}</h3><p>{e(n["text"])}</p>
+<div class="nmeta">{tl}<a href="{e(n["url"])}" target="_blank" rel="noopener">מקור: {e(n["source"])} ←</a></div></article>"""
+
+def home_news():
+    out, seen = [], set()
+    for n in NEWS:
+        if n.get("tool") not in seen:
+            out.append(n); seen.add(n.get("tool"))
+        if len(out) == 3: break
+    return out
+
+def news_page():
+    return head("חדש ב-AI: עדכונים שוטפים על כלי בינה מלאכותית | מצפן AI", "עדכונים שוטפים בעברית על כלי בינה מלאכותית: מודלים חדשים, פיצ'רים חדשים ושינויים חשובים ב-ChatGPT, Gemini, Claude, Canva ועוד, עם קישור למקור.", "/news/", img="news") + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › חדש ב-AI</div>
+  <h1>חדש ב-AI</h1>
+  <p>העדכונים החשובים בכלי הבינה המלאכותית, בקצרה ובעברית, עם קישור למקור. עדכון אחרון: {dmy(NEWS[0]["date"])}.</p>
+  {share("חדש ב-AI", "/news/")}
+</div></section>
+<main class="wrap"><div class="newslist">{"".join(news_item(n) for n in NEWS)}</div></main>
+""" + footer()
+
+def my_page():
+    return head("הכלים שלי | מצפן AI", "הכלים ששמרתם במצפן AI.", "/my/", '<meta name="robots" content="noindex">') + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › הכלים שלי</div>
+  <h1>הכלים שלי</h1>
+  <p>הכלים ששמרתם בלחיצה על הלב. הרשימה נשמרת בדפדפן שלכם בלבד, בלי הרשמה.</p>
+</div></section>
+<main class="wrap"><div id="mylist"></div></main>
+<script type="application/json" id="data">{data_json()}</script>
+""" + footer()
+
 def write(path, s):
     p = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -262,12 +328,16 @@ def write(path, s):
 
 write("404.html", notfound())
 write("index.html", home())
+write("news/index.html", news_page())
+write("my/index.html", my_page())
 write("guides/index.html", guides_index())
 for g in GUIDES:
     write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+core = ["/", "/news/", "/my/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]
+write("sw.js", open(os.path.join(ROOT, "src/sw.template.js"), encoding="utf-8").read().replace("__VER__", VER).replace("__CORE__", json.dumps(core)))
 print("built", len(urls), "pages,", len(T), "tools")

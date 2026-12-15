@@ -181,3 +181,51 @@ footer strong{color:var(--ink)}
 #sent{margin:10px 0 0;color:var(--acc)}
 .login-tip{margin:12px 0 0;padding-top:12px;border-top:1px dashed light-dark(#f0d5ac,#3a3020);font-size:14.5px;color:var(--mute)}
 .login-tip b{color:var(--ink);font-weight:500}
+
+/* --- nav buttons --- */
+.nav nav{align-items:center}
+.navbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;color:var(--ink)!important;background:var(--soft);border:1px solid var(--rule);border-radius:20px;padding:6px 12px;cursor:pointer;text-decoration:none;min-height:40px}
+.navbtn:hover{border-color:var(--acc)}
+.navbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+a.navbtn svg{fill:#ff6b5b;stroke:#ff6b5b}
+.navbtn b{background:#ff6b5b;color:#fff;font-size:12px;border-radius:10px;padding:0 6px;line-height:18px}
+@media(max-width:900px){.nav nav a:not(.navbtn){display:none}}
+@media(max-width:600px){.nav nav a.navbtn,.nav nav .navbtn{display:inline-flex}.navbtn span{display:none}.navbtn{padding:6px 10px}}
+
+/* --- heart --- */
+.card h3{position:relative}
+.fav{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--rule);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s}
+.fav svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2}
+.fav:hover{transform:scale(1.08);border-color:#ff6b5b}
+.fav[aria-pressed=true]{background:#fff0ee;border-color:#ffb3aa}
+.fav[aria-pressed=true] svg{fill:#ff6b5b;stroke:#ff6b5b}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50% 20px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;z-index:50}
+#toast.on{opacity:1;translate:-50% 0}
+.empty-my{text-align:center;padding:40px 16px 56px;max-width:520px;margin:0 auto}
+.empty-my .big{font-size:56px;color:#ff6b5b;line-height:1}
+.empty-my h2{font-size:24px;margin:10px 0}
+.empty-my p{color:var(--mute);margin:0 0 18px}
+
+/* --- live badge + news --- */
+.live{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:14px;text-decoration:none;color:var(--acc);background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:5px 14px;margin-bottom:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live i{width:8px;height:8px;border-radius:50%;background:#1fb37a;flex:none;box-shadow:0 0 0 0 rgba(31,179,122,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(31,179,122,0)}100%{box-shadow:0 0 0 0 rgba(31,179,122,0)}}
+.newsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.newslist{display:grid;gap:12px;max-width:820px;padding-bottom:48px}
+.news{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.news time{font-size:13px;color:var(--acc);font-weight:500}
+.news h3{font-size:18px}
+.news p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.nmeta{font-size:14px;margin-top:4px}
+.nmeta a{color:var(--acc);text-decoration:none}
+.nmeta a:hover{text-decoration:underline}
+
+/* --- install dialog --- */
+dialog{border:0;border-radius:20px;padding:24px 26px;max-width:min(92vw,460px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,20,.45)}
+dialog h2{font-size:22px;margin-bottom:6px}
+dialog h3{font-size:16px;margin:16px 0 4px}
+dialog p{color:var(--mute);margin:0}
+dialog ol{margin:0;padding-inline-start:20px;font-size:15px}
+dialog form{margin-top:18px}
+footer a{color:var(--acc)}

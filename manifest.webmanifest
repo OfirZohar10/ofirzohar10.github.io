@@ -1,0 +1,21 @@
+{
+  "name": "מצפן AI: כל כלי ה-AI הטובים",
+  "short_name": "מצפן AI",
+  "description": "מוצאים את כלי ה-AI שמתאים בדיוק לכם, בעברית.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f6e56",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "הכלים שלי", "url": "/my/" },
+    { "name": "חדש ב-AI", "url": "/news/" }
+  ]
+}

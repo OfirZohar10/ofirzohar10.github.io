@@ -5,11 +5,33 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const D=$('#data')?JSON.parse($('#data').textContent):null;
 const CAT=D?Object.fromEntries(D.cats.map(c=>[c.id,c])):{};
 
+/* ---------- favorites ---------- */
+const FK='aifav';
+function favs(){try{return JSON.parse(localStorage.getItem(FK)||'[]')}catch(e){return []}}
+function setFavs(a){try{localStorage.setItem(FK,JSON.stringify(a))}catch(e){}}
+function syncFavs(){
+  const f=favs();
+  $$('[data-fav]').forEach(b=>b.setAttribute('aria-pressed',f.includes(b.dataset.fav)));
+  const c=$('#favcount'); if(c){c.textContent=f.length;c.hidden=!f.length}
+}
+let toastT;
+function toast(msg){
+  let t=$('#toast'); if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
+  t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fav]');if(!b)return;
+  e.preventDefault();
+  const n=b.dataset.fav, f=favs(), i=f.indexOf(n);
+  if(i<0){f.push(n);toast(`${n} נשמר בכלים שלי ♥`)}else{f.splice(i,1);toast(`${n} הוסר מהכלים שלי`)}
+  setFavs(f);syncFavs();renderMy();
+});
+
 function card(t,showCat,badge){
   const host=new URL(t.url).hostname;
   const tags=`<span>${t.free?'חינם + בתשלום':'בתשלום'}</span>${t.hebrew?'<span>עובד בעברית</span>':''}`;
-  return `<article class="card${t.pick?' top':''}">
-<h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${badge?`<span class="pick">${badge}</span>`:(t.pick&&!showCat?'<span class="pick">הבחירה שלנו</span>':'')}</h3>
+  return `<article class="card${t.pick?' top':''}" data-name="${esc(t.name)}">
+<h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${badge?`<span class="pick">${badge}</span>`:(t.pick&&!showCat?'<span class="pick">הבחירה שלנו</span>':'')}<button class="fav" type="button" data-fav="${esc(t.name)}" aria-pressed="${favs().includes(t.name)}" aria-label="שמירת ${esc(t.name)} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
 <p>${esc(t.desc)}</p>
 <div class="foot"><div class="tags">${tags}</div><a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">לאתר ←</a></div>
@@ -167,4 +189,29 @@ if(box&&D){
   });
   step();
 }
+
+/* ---------- my toolbox page ---------- */
+function renderMy(){
+  const box=$('#mylist'); if(!box||!D)return;
+  const f=favs(), BY=Object.fromEntries(D.tools.map(t=>[t.name,t]));
+  const list=f.map(n=>BY[n]).filter(Boolean);
+  box.innerHTML=list.length
+    ?`<div class="sh"><h2>${list.length} כלים שמורים</h2><p><button class="go" type="button" id="clearfav">ניקוי הרשימה</button></p></div><div class="grid">${list.map(t=>card(t,true)).join('')}</div>`
+    :`<div class="empty-my"><div class="big">♡</div><h2>עדיין לא שמרתם כלים</h2><p>לוחצים על הלב שליד כל כלי, והוא יופיע כאן. ככה כל הכלים שאתם אוהבים נמצאים במקום אחד.</p><a class="go solid" href="/#cats">לכל הקטגוריות ←</a></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='clearfav'){setFavs([]);syncFavs();renderMy()}});
+renderMy();
+syncFavs();
+
+/* ---------- app (PWA) ---------- */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+let installEvt=null;
+const inst=$('#install'), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(inst&&standalone)inst.hidden=true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+window.addEventListener('appinstalled',()=>{if(inst)inst.hidden=true;toast('מצפן AI הותקן ✓')});
+inst&&inst.addEventListener('click',async()=>{
+  if(installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;return}
+  const d=$('#installHelp'); if(d&&d.showModal)d.showModal();
+});
 }
