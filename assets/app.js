@@ -38,19 +38,64 @@ ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
 </article>`;
 }
 
-/* ---------- smart search (tasks) + filters ---------- */
+/* ---------- tasks, prompt box + form (shared) ---------- */
+const BY=D?Object.fromEntries(D.tools.map(t=>[t.name,t])):{};
+const PREFILL={'ChatGPT':'https://chatgpt.com/?q=','ChatGPT Images':'https://chatgpt.com/?q=','Claude':'https://claude.ai/new?q=','Perplexity':'https://www.perplexity.ai/search?q='};
+const norm=s=>s.toLowerCase().replace(/["'״׳`.,!?;:()\[\]\-–—\/\\]/g,' ').replace(/\s+/g,' ').trim();
+const TASKS=D?D.tasks.map((t,i)=>({...t,i,nk:t.k.map(norm)})):[];
+const GENERIC={n:'המשימה שלך',w:'לא מצאנו כלי ייעודי למשימה הזו, אבל עוזר כללי מתאים כמעט לכל דבר: הוא יכול לכתוב, להסביר, לתכנן ולחפש רעיונות.',t:['ChatGPT','Claude','Gemini'],p:'{q}\nענה בעברית, בצורה ברורה ומסודרת. אם חסר לך מידע, שאל אותי קודם.'};
+function sendHref(name,text){return PREFILL[name]?PREFILL[name]+encodeURIComponent(text):BY[name].url}
+function buildPrompt(task,raw,vals){
+  if(!task.g)return task.p.replace('{q}',raw);
+  const v={q:raw,...(vals||{})};
+  return task.g.filter(l=>{const ks=[...l.matchAll(/\{(\w+)\}/g)].map(m=>m[1]);return ks.every(k=>(v[k]||'').trim())})
+    .map(l=>l.replace(/\{(\w+)\}/g,(_,k)=>v[k].trim())).join('\n');
+}
+function taskBlock(task,raw,alt,label){
+  const tools=task.t.map(n=>BY[n]);
+  const prompt=buildPrompt(task,raw,{});
+  const badges=['הכי מתאים','אפשרות נוספת','אפשרות נוספת'];
+  const form=task.f?`<div class="pform" data-ti="${task.i}" data-raw="${esc(raw)}"><p class="pm"><b>רוצים תשובה מדויקת יותר?</b> מלאו כמה פרטים, והשאלה תתעדכן לבד:</p><div class="pfields">${task.f.map(([k,l,ph])=>`<label><span>${esc(l)}</span><input data-k="${k}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join('')}</div></div>`:'';
+  return `<div class="tbox">
+<div class="tlabel">${label||(task===GENERIC?'לא זיהינו משימה מוכרת':'המשימה שזיהינו')}</div>
+<h2>${esc(task.n)}</h2>
+<p class="why">${esc(task.w)}</p>
+${alt?`<p class="alt">אולי התכוונת ל: <button type="button" data-task="${alt.i}">${esc(alt.n)}</button></p>`:''}
+<div class="grid">${tools.map((t,i)=>card(t,true,badges[i])).join('')}</div>
+</div>
+<div class="pbox">
+<h3>השאלה המוכנה שלך</h3>
+${form}
+<p class="pm">אפשר גם לערוך את השאלה ישירות. הלחיצה על כפתור מעתיקה את השאלה ופותחת את הכלי.</p>
+<textarea id="prompt" rows="7" aria-label="השאלה המוכנה">${esc(prompt)}</textarea>
+<div class="sendrow">${tools.map((t,i)=>`<a class="go${i?'':' solid'}" data-send="${esc(t.name)}" href="${esc(sendHref(t.name,prompt))}" target="_blank" rel="noopener">${PREFILL[t.name]?'שליחה ל-':'העתקה ופתיחה ב-'}${esc(t.name)} ←</a>`).join('')}<button class="go" type="button" data-copyp>העתקה בלבד</button></div>
+<p class="pm" id="sent" aria-live="polite"></p>
+<p class="login-tip"><b>פעם ראשונה בכלי?</b> התחברו עם "המשך עם Google". הדפדפן יזכור אתכם, ומהפעם הבאה השאלה תיפתח ישר, בלי התחברות.</p>
+</div>`;
+}
+function syncSend(text){for(const a of $$('[data-send]'))a.href=sendHref(a.dataset.send,text)}
+document.addEventListener('input',e=>{
+  const inp=e.target;
+  if(inp.id==='prompt'){syncSend(inp.value);return}
+  const f=inp.closest&&inp.closest('.pform'); if(!f)return;
+  const vals={}; f.querySelectorAll('[data-k]').forEach(x=>vals[x.dataset.k]=x.value);
+  const text=buildPrompt(TASKS[+f.dataset.ti],f.dataset.raw,vals);
+  $('#prompt').value=text; syncSend(text);
+});
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-send],[data-copyp]');if(!el)return;
+  const text=$('#prompt').value, msg=$('#sent');
+  try{await navigator.clipboard.writeText(text);msg.textContent='השאלה הועתקה ✓'+('send' in el.dataset?' אם היא לא מופיעה בכלי, הדביקו אותה עם Ctrl+V (בטלפון: לחיצה ארוכה ← הדבקה).':'')}
+  catch(x){msg.textContent='לא הצלחנו להעתיק אוטומטית. סמנו את השאלה והעתיקו ידנית.'}
+});
+
+/* ---------- smart search + filters (home) ---------- */
 const q=$('#q'), fr=$('#fr'), he=$('#he');
 if(q&&D){
   const res=$('#results'), cats=$('#cats');
-  const BY=Object.fromEntries(D.tools.map(t=>[t.name,t]));
-  const PREFILL={'ChatGPT':'https://chatgpt.com/?q=','ChatGPT Images':'https://chatgpt.com/?q=','Claude':'https://claude.ai/new?q=','Perplexity':'https://www.perplexity.ai/search?q='};
-  const norm=s=>s.toLowerCase().replace(/["'״׳`.,!?;:()\[\]\-–—\/\\]/g,' ').replace(/\s+/g,' ').trim();
   const vars=t=>{const v=[t];let x=t;for(let i=0;i<2&&x.length>3&&'והבלמשכ'.includes(x[0]);i++){x=x.slice(1);v.push(x)}return v};
-  const TASKS=D.tasks.map((t,i)=>({...t,i,nk:t.k.map(norm)}));
-  const GENERIC={n:'המשימה שלך',w:'לא מצאנו כלי ייעודי למשימה הזו, אבל עוזר כללי מתאים כמעט לכל דבר: הוא יכול לכתוב, להסביר, לתכנן ולחפש רעיונות.',t:['ChatGPT','Claude','Gemini'],p:'{q}\nענה בעברית, בצורה ברורה ומסודרת. אם חסר לך מידע, שאל אותי קודם.'};
   const ok=x=>(!fr.checked||x.free)&&(!he.checked||x.hebrew);
   let forced=null;
-
   function score(t,nq,toks){
     let s=0;
     for(const k of t.nk){
@@ -70,27 +115,6 @@ if(q&&D){
       const qs=[fr.checked?'free=1':'',he.checked?'he=1':''].filter(Boolean).join('&');
       a.href=`/${id}/`+(qs?'?'+qs:'');
     }
-  }
-  function sendHref(name,text){return PREFILL[name]?PREFILL[name]+encodeURIComponent(text):BY[name].url}
-  function taskBlock(task,raw,alt){
-    const tools=task.t.map(n=>BY[n]);
-    const prompt=task.p.replace('{q}',raw);
-    const badges=['הכי מתאים','אפשרות נוספת','אפשרות נוספת'];
-    return `<div class="tbox">
-<div class="tlabel">${task===GENERIC?'לא זיהינו משימה מוכרת':'המשימה שזיהינו'}</div>
-<h2>${esc(task.n)}</h2>
-<p class="why">${esc(task.w)}</p>
-${alt?`<p class="alt">אולי התכוונת ל: <button type="button" data-task="${alt.i}">${esc(alt.n)}</button></p>`:''}
-<div class="grid">${tools.map((t,i)=>card(t,true,badges[i])).join('')}</div>
-</div>
-<div class="pbox">
-<h3>השאלה המוכנה שלך</h3>
-<p class="pm">כתבנו לך שאלה מפורטת שתביא תשובה טובה יותר. אפשר לערוך אותה, ואז ללחוץ: הלחיצה מעתיקה את השאלה ופותחת את הכלי.</p>
-<textarea id="prompt" rows="6" aria-label="השאלה המוכנה">${esc(prompt)}</textarea>
-<div class="sendrow">${tools.map((t,i)=>`<a class="go${i?'':' solid'}" data-send="${esc(t.name)}" href="${esc(sendHref(t.name,prompt))}" target="_blank" rel="noopener">${PREFILL[t.name]?'שליחה ל-':'העתקה ופתיחה ב-'}${esc(t.name)} ←</a>`).join('')}<button class="go" type="button" data-copyp>העתקה בלבד</button></div>
-<p class="pm" id="sent" aria-live="polite"></p>
-<p class="login-tip"><b>פעם ראשונה בכלי?</b> התחברו עם "המשך עם Google". הדפדפן יזכור אתכם, ומהפעם הבאה השאלה תיפתח ישר, בלי התחברות.</p>
-</div>`;
   }
   function run(){
     counts();
@@ -112,26 +136,36 @@ ${alt?`<p class="alt">אולי התכוונת ל: <button type="button" data-tas
   }
   let tm;
   q.addEventListener('input',()=>{forced=null;clearTimeout(tm);tm=setTimeout(run,180)});
-  q.closest('label').addEventListener('submit',e=>e.preventDefault());
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);run()}});
   fr.addEventListener('change',run);
   he.addEventListener('change',run);
-  res.addEventListener('input',e=>{
-    if(e.target.id!=='prompt')return;
-    for(const a of res.querySelectorAll('[data-send]'))a.href=sendHref(a.dataset.send,e.target.value);
-  });
-  res.addEventListener('click',async e=>{
+  res.addEventListener('click',e=>{
     const el=e.target.closest('button,a');if(!el)return;
     if(el.id==='clear'){q.value='';forced=null;run();q.focus();return}
-    if(el.dataset.task){forced=+el.dataset.task;run();res.scrollIntoView({behavior:'smooth'});return}
-    if('send' in el.dataset||'copyp' in el.dataset){
-      const text=$('#prompt').value, msg=$('#sent');
-      try{await navigator.clipboard.writeText(text);msg.textContent='השאלה הועתקה ✓'+('send' in el.dataset?' אם היא לא מופיעה בכלי, הדביקו אותה עם Ctrl+V (בטלפון: לחיצה ארוכה ← הדבקה).':'')}
-      catch(x){msg.textContent='לא הצלחנו להעתיק אוטומטית. סמנו את השאלה והעתיקו ידנית.'}
-    }
+    if(el.dataset.task){forced=+el.dataset.task;run();res.scrollIntoView({behavior:'smooth'})}
   });
   $$('[data-try]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.try;forced=null;run()}));
   run();
+}
+
+/* ---------- prompt generator page ---------- */
+const pg=$('#pgen');
+if(pg&&D){
+  const list=TASKS.filter(t=>t.f);
+  const chips=$('#pchips'), out=$('#pout');
+  chips.innerHTML=list.map(t=>`<button type="button" data-pt="${t.i}" aria-pressed="false">${esc(t.n)}</button>`).join('');
+  function show(i,scroll){
+    const t=TASKS[i];
+    chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pt===i));
+    out.innerHTML=taskBlock(t,'',null,'מחולל פרומפטים');
+    syncFavs();
+    try{history.replaceState(null,'','#t'+i)}catch(e){}
+    if(scroll)out.scrollIntoView({behavior:'smooth',block:'start'});
+    const first=out.querySelector('.pform input'); if(first&&scroll)first.focus({preventScroll:true});
+  }
+  chips.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)show(+b.dataset.pt,true)});
+  const h=location.hash.match(/^#t(\d+)$/);
+  show(h&&TASKS[+h[1]]&&TASKS[+h[1]].f?+h[1]:list[0].i,false);
 }
 
 /* ---------- category filters ---------- */

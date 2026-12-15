@@ -229,3 +229,19 @@ dialog p{color:var(--mute);margin:0}
 dialog ol{margin:0;padding-inline-start:20px;font-size:15px}
 dialog form{margin-top:18px}
 footer a{color:var(--acc)}
+
+/* --- prompt generator --- */
+.pform{background:var(--card);border:1px solid light-dark(#f0d5ac,#3a3020);border-radius:14px;padding:14px 16px;margin:10px 0 14px}
+.pform .pm{margin:0 0 10px}
+.pfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.pfields label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.pfields input{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.pfields input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-t)}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.pchips button{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.pchips button:hover{border-color:var(--acc)}
+.pchips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:500}
+.pout{padding-bottom:48px;scroll-margin-top:16px}
+.promo{display:inline-block;margin-top:14px;font-size:14.5px;color:var(--ink);text-decoration:none;background:light-dark(#fff7ec,#1d1a14);border:1px solid light-dark(#f6dfbd,#3a3020);border-radius:20px;padding:6px 14px}
+.promo b{color:light-dark(#9a5a00,#ffc85a)}
+.promo:hover{border-color:#ffb547}
