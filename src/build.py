@@ -11,9 +11,9 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "22"
+VER = "23"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
-GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
+GTAG_ID = "GTM-T7G9TR25"  # Google tag from Google Analytics (Set up a Google tag)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
@@ -61,13 +61,18 @@ def head(title, desc, path, extra="", img="home"):
     url = SITE + path
     imgurl = f"{SITE}/og/{img}.png"
     ga = ""
-    if GA_ID:
-        ga = f'''<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','{GA_ID}');</script>'''
+    if GTAG_ID:
+        ga = f"""<script async src="https://www.googletagmanager.com/gtm.js?id={GTAG_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+</script>"""
     return f'''<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+{ga}
 <meta name="google-site-verification" content="{GOOGLE_VERIFY}" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
@@ -93,7 +98,7 @@ def head(title, desc, path, extra="", img="home"):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={VER}">
-{ga}{extra}
+{extra}
 </head>
 <body>'''
 
@@ -134,6 +139,7 @@ def footer():
     return f"""<footer><div class="wrap">
 <p><strong>מצפן AI</strong> · מדריך עצמאי בעברית, ללא קשר לחברות שמופיעות בו.</p>
 <p>המידע נכון ל{UPDATED}. מחירים ותוכניות חינמיות משתנים לעיתים קרובות, לכן כדאי לבדוק באתר של כל כלי לפני הרשמה.</p>
+<p>האתר משתמש ב-Google Analytics כדי לספור כניסות ולהבין באילו דפים משתמשים, כסטטיסטיקה כללית בלבד.</p>
 <p>האתר מתעדכן באופן שוטף · עדכון אחרון: {dmy(NEWS[0]["date"])} · <a href="/news/">חדש ב-AI</a></p>
 </div></footer>
 <dialog id="installHelp" aria-labelledby="ih-t">
