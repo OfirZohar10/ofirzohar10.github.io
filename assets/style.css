@@ -264,3 +264,39 @@ footer a{color:var(--acc)}
 .sq .slabel{color:light-dark(#9a5a00,#ffc85a)}
 .quiz{padding-block:8px 56px;background:none;border:0}
 #quiz .qbox,#qbody{max-width:1000px}
+
+/* --- mobile menu --- */
+.top{position:relative}
+.menubtn{display:none}
+.mnav{position:absolute;inset-inline:0;top:100%;z-index:20;background:var(--card);border-bottom:1px solid var(--rule);box-shadow:0 18px 30px -20px rgba(0,0,0,.35)}
+.mnav .wrap{display:grid;padding-block:8px 14px}
+.mnav a{text-decoration:none;font-size:17px;padding:13px 6px;border-bottom:1px solid var(--rule);min-height:48px}
+.mnav a:last-child{border-bottom:0}
+.mnav a[aria-current]{color:var(--acc);font-weight:500}
+@media(max-width:900px){.menubtn{display:inline-flex}}
+@media(min-width:901px){.mnav{display:none!important}}
+
+/* --- install window --- */
+.ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--soft);border:1px solid var(--rule);vertical-align:middle;margin-inline:2px}
+.ico svg{width:17px;height:17px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico circle{fill:var(--acc);stroke:none}
+dialog ol{display:grid;gap:8px;line-height:1.7}
+.warn{background:light-dark(#fff3e0,#2a2112);color:light-dark(#8a4b00,#ffc85a)!important;border-radius:10px;padding:8px 12px;margin:4px 0 10px!important}
+.osall{margin:14px 0 0!important}
+.osall button{font:inherit;font-size:14px;border:0;background:none;color:var(--acc);text-decoration:underline;cursor:pointer;padding:6px 0}
+
+/* --- compare --- */
+.cmpbox{margin:36px 0 48px;padding:clamp(18px,3vw,26px);border:1px solid var(--rule);border-radius:18px;background:var(--soft)}
+.cmpbox h2{font-size:22px;margin-bottom:4px}
+.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;font-size:15px}
+.cmp th,.cmp td{padding:12px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--rule)}
+.cmp tr:last-child td,.cmp tr:last-child th{border-bottom:0}
+.cmp thead th{font-size:17px;background:var(--card)}
+.cmp thead th .av{display:inline-grid;width:30px;height:30px;margin-inline-end:8px;vertical-align:middle;font-size:14px}
+.cmp tbody th{color:var(--mute);font-weight:500;width:130px;white-space:nowrap}
+.cmp td{line-height:1.55}
+.cmp a:not(.go){color:var(--acc);text-decoration:none}
+.cmp .yes{color:var(--acc);font-weight:500}
+.cmp .no{color:var(--mute)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.cmpbox{min-width:0;overflow:hidden}

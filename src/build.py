@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "21"
+VER = "22"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -102,8 +102,12 @@ def nav():
   <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
   <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/quiz/">איזה כלי מתאים לי?</a>
     <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
-    <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button></nav>
-</div></header>"""
+    <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button>
+    <button class="navbtn menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
+</div>
+<div class="mnav" id="mnav" hidden><div class="wrap">
+  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a>
+</div></div></header>"""
 
 def count(cid):
     return sum(1 for t in T if t["cat"] == cid)
@@ -133,14 +137,26 @@ def footer():
 <p>האתר מתעדכן באופן שוטף · עדכון אחרון: {dmy(NEWS[0]["date"])} · <a href="/news/">חדש ב-AI</a></p>
 </div></footer>
 <dialog id="installHelp" aria-labelledby="ih-t">
-  <h2 id="ih-t">התקנת מצפן AI בטלפון</h2>
-  <p>האתר עובד כמו אפליקציה: אייקון במסך הבית, פתיחה במסך מלא, ועבודה גם בלי אינטרנט.</p>
-  <h3>באייפון (Safari)</h3>
-  <ol><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה).</li><li>בוחרים "הוספה למסך הבית".</li><li>לוחצים "הוספה".</li></ol>
-  <h3>באנדרואיד (Chrome)</h3>
-  <ol><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית".</li></ol>
-  <h3>במחשב (Chrome או Edge)</h3>
-  <ol><li>לוחצים על סמל ההתקנה בצד שורת הכתובת.</li></ol>
+  <h2 id="ih-t">התקנת מצפן AI</h2>
+  <p>האתר עובד כמו אפליקציה: אייקון במסך הבית, פתיחה במסך מלא ועבודה גם בלי אינטרנט. זה לוקח 10 שניות:</p>
+  <div class="os" data-os="inapp" hidden>
+    <h3>קודם צריך לצאת מהאפליקציה</h3>
+    <p class="warn">האתר נפתח עכשיו בתוך וואטסאפ, אינסטגרם או פייסבוק, ושם אי אפשר להתקין.</p>
+    <ol><li>לוחצים על <i class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></i> או על <i class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i> בפינת המסך.</li><li>בוחרים <b>"פתיחה בדפדפן"</b> (או "פתיחה ב-Safari" / "פתיחה ב-Chrome").</li><li>בדפדפן לוחצים שוב על כפתור "התקנה" באתר.</li></ol>
+  </div>
+  <div class="os" data-os="ios" hidden>
+    <h3>באייפון</h3>
+    <ol><li>לוחצים על כפתור השיתוף <i class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></i> (בתחתית המסך ב-Safari, או ליד שורת הכתובת).</li><li>גוללים למטה ובוחרים <b>"הוספה למסך הבית"</b> <i class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></i></li><li>לוחצים <b>"הוספה"</b> בפינה, וזהו.</li></ol>
+  </div>
+  <div class="os" data-os="android" hidden>
+    <h3>באנדרואיד</h3>
+    <ol><li>לוחצים על שלוש הנקודות <i class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></i> למעלה ב-Chrome.</li><li>בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.</li><li>מאשרים, וזהו.</li></ol>
+  </div>
+  <div class="os" data-os="desktop" hidden>
+    <h3>במחשב (Chrome או Edge)</h3>
+    <ol><li>לוחצים על סמל ההתקנה <i class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6M9 11l3 3 3-3M8 21h8"/></svg></i> בצד שורת הכתובת.</li><li>לוחצים <b>"התקנה"</b>.</li></ol>
+  </div>
+  <p class="osall"><button type="button" id="osall">הוראות למכשיר אחר</button></p>
   <form method="dialog"><button class="go solid">הבנתי</button></form>
 </dialog>
 <script src="/assets/app.js?v={VER}"></script>

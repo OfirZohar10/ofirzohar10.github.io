@@ -39,7 +39,7 @@ ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
 }
 
 /* ---------- tasks, prompt box + form (shared) ---------- */
-const BY=D?Object.fromEntries(D.tools.map(t=>[t.name,t])):{};
+const BY=D?Object.fromEntries([...D.tools].reverse().map(t=>[t.name,t])):{};
 const PREFILL={'ChatGPT':'https://chatgpt.com/?q=','ChatGPT Images':'https://chatgpt.com/?q=','Claude':'https://claude.ai/new?q=','Perplexity':'https://www.perplexity.ai/search?q='};
 const norm=s=>s.toLowerCase().replace(/["'״׳`.,!?;:()\[\]\-–—\/\\]/g,' ').replace(/\s+/g,' ').trim();
 const TASKS=D?D.tasks.map((t,i)=>({...t,i,nk:t.k.map(norm)})):[];
@@ -224,15 +224,42 @@ if(box&&D){
   step();
 }
 
-/* ---------- my toolbox page ---------- */
+/* ---------- my toolbox page + compare ---------- */
+let cmpSel=null;
+function compareHTML(list){
+  if(list.length<2)return '';
+  const names=list.map(t=>t.name);
+  if(!cmpSel)cmpSel=names.slice(0,3);
+  cmpSel=cmpSel.filter(n=>names.includes(n));
+  const sel=list.filter(t=>cmpSel.includes(t.name));
+  const tasksOf=t=>D.tasks.filter(k=>k.t.includes(t.name)).map(k=>k.n);
+  const row=(label,f)=>`<tr><th scope="row">${label}</th>${sel.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`;
+  const table=sel.length<2?`<p class="pm">בחרו לפחות 2 כלים להשוואה.</p>`:`<div class="scroll"><table class="cmp"><thead><tr><th></th>${sel.map(t=>`<th scope="col"><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(new URL(t.url).hostname)}&sz=64" alt="" onerror="this.remove()"></span>${esc(t.name)}</th>`).join('')}</tr></thead><tbody>
+${row('קטגוריה',t=>`<a href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`)}
+${row('מה הוא עושה',t=>esc(t.desc))}
+${row('מחיר',t=>t.free?'<span class="yes">חינם + בתשלום</span>':'בתשלום')}
+${row('עברית',t=>t.hebrew?'<span class="yes">✓ עובד בעברית</span>':'<span class="no">פחות מתאים</span>')}
+${row('המלצה שלנו',t=>t.pick?'<span class="yes">★ הבחירה שלנו בקטגוריה</span>':'—')}
+${row('מתאים במיוחד ל',t=>{const k=tasksOf(t);return k.length?k.slice(0,4).map(esc).join('<br>'):'—'})}
+${row('',t=>`<a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">לאתר ←</a>`)}
+</tbody></table></div>`;
+  return `<section class="cmpbox"><h2>השוואה בין הכלים שלי</h2><p class="pm">בחרו עד 4 כלים:</p>
+<div class="pchips">${list.map(t=>`<button type="button" data-cmp="${esc(t.name)}" aria-pressed="${cmpSel.includes(t.name)}">${esc(t.name)}</button>`).join('')}</div>${table}</section>`;
+}
 function renderMy(){
   const box=$('#mylist'); if(!box||!D)return;
-  const f=favs(), BY=Object.fromEntries(D.tools.map(t=>[t.name,t]));
+  const f=favs(), BY=Object.fromEntries([...D.tools].reverse().map(t=>[t.name,t]));
   const list=f.map(n=>BY[n]).filter(Boolean);
   box.innerHTML=list.length
-    ?`<div class="sh"><h2>${list.length} כלים שמורים</h2><p><button class="go" type="button" id="clearfav">ניקוי הרשימה</button></p></div><div class="grid">${list.map(t=>card(t,true)).join('')}</div>`
-    :`<div class="empty-my"><div class="big">♡</div><h2>עדיין לא שמרתם כלים</h2><p>לוחצים על הלב שליד כל כלי, והוא יופיע כאן. ככה כל הכלים שאתם אוהבים נמצאים במקום אחד.</p><a class="go solid" href="/#cats">לכל הקטגוריות ←</a></div>`;
+    ?`<div class="sh"><h2>${list.length} כלים שמורים</h2><p><button class="go" type="button" id="clearfav">ניקוי הרשימה</button></p></div><div class="grid">${list.map(t=>card(t,true)).join('')}</div>${compareHTML(list)}`
+    :`<div class="empty-my"><div class="big">♡</div><h2>עדיין לא שמרתם כלים</h2><p>לוחצים על הלב שליד כל כלי, והוא יופיע כאן. ככה כל הכלים שאתם אוהבים נמצאים במקום אחד, ואפשר גם להשוות ביניהם.</p><a class="go solid" href="/#cats">לכל הקטגוריות ←</a></div>`;
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cmp]');if(!b)return;
+  const n=b.dataset.cmp, i=cmpSel.indexOf(n);
+  if(i>=0)cmpSel.splice(i,1);else{if(cmpSel.length>=4){toast('אפשר להשוות עד 4 כלים');return}cmpSel.push(n)}
+  renderMy(); const c=$('.cmpbox'); if(c)c.scrollIntoView({block:'nearest'});
+});
 document.addEventListener('click',e=>{if(e.target.id==='clearfav'){setFavs([]);syncFavs();renderMy()}});
 renderMy();
 syncFavs();
@@ -246,7 +273,14 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=
 window.addEventListener('appinstalled',()=>{if(inst)inst.hidden=true;toast('מצפן AI הותקן ✓')});
 inst&&inst.addEventListener('click',async()=>{
   if(installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;return}
-  const d=$('#installHelp'); if(d&&d.showModal)d.showModal();
+  const d=$('#installHelp'); if(!d)return;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
+  const os=inapp?'inapp':ios?'ios':/Android/i.test(ua)?'android':'desktop';
+  d.querySelectorAll('.os').forEach(x=>x.hidden=x.dataset.os!==os);
+  const all=$('#osall'); all.parentElement.hidden=false;
+  all.onclick=()=>{d.querySelectorAll('.os').forEach(x=>x.hidden=false);all.parentElement.hidden=true};
+  if(d.showModal)d.showModal();
 });
 
 /* ---------- home: more categories, strip scroll ---------- */
@@ -260,4 +294,15 @@ $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{
   const r=$('#srow'); r.scrollBy({left:-(+b.dataset.scroll)*r.clientWidth*0.8,behavior:'smooth'});
 }));
 
+
+/* ---------- mobile menu ---------- */
+const mb=$('#menubtn'), mn=$('#mnav');
+if(mb&&mn){
+  const set=o=>{mn.hidden=!o;mb.setAttribute('aria-expanded',o)};
+  mb.addEventListener('click',e=>{e.stopPropagation();set(mn.hidden)});
+  document.addEventListener('click',e=>{if(!mn.hidden&&!mn.contains(e.target))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){set(false);mb.focus()}});
+  const here=location.pathname;
+  mn.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===here)a.setAttribute('aria-current','page')});
+}
 }
