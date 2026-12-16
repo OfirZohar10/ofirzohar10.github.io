@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "20"
+VER = "21"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -19,7 +19,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
 T = json.load(open(os.path.join(ROOT, "src/tools.json"), encoding="utf-8"))
 NEWS = sorted(json.load(open(os.path.join(ROOT, "src/news.json"), encoding="utf-8")), key=lambda n: n["date"], reverse=True)
-TIPS = json.load(open(os.path.join(ROOT, "src/tips.json"), encoding="utf-8"))
 TASKS = json.load(open(os.path.join(ROOT, "src/tasks.json"), encoding="utf-8"))
 _names = {t["name"] for t in T}
 for _k in TASKS:
@@ -152,7 +151,7 @@ def footer():
 def data_json():
     d = {"cats": [{"id": c["id"], "name": c["name"], "alias": c["alias"], "ask": ASK[c["id"]]} for c in C],
          "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T],
-         "tasks": TASKS, "tips": TIPS}
+         "tasks": TASKS}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 def home():
@@ -166,7 +165,6 @@ def home():
   <input id="q" type="search" placeholder="מה אתה רוצה לעשות? למשל: לתכנן טיול לפריז" aria-label="חיפוש כלים" autocomplete="off"></label>
   <div class="hint">נסו: <button data-try="תכנון טיול לפריז">תכנון טיול לפריז</button><button data-try="קורות חיים למשרה ראשונה">קורות חיים</button><button data-try="לוגו למספרה">לוגו למספרה</button><button data-try="שיר ליום הולדת של אמא">שיר ליום הולדת</button></div>
   <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק עם גרסה חינמית</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
-  <div class="tip" id="tip" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>טיפ היום</b><span id="tiptext"></span></div>
 </div></section>
 
 <section class="results" id="results" hidden aria-live="polite"></section>
