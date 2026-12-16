@@ -11,9 +11,9 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "23"
+VER = "24"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
-GTAG_ID = "GTM-T7G9TR25"  # Google tag from Google Analytics (Set up a Google tag)
+GTAG_ID = "G-FZJ4C5WGDJ"  # Google Analytics 4 measurement ID (מזהה מדידה)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
@@ -62,11 +62,12 @@ def head(title, desc, path, extra="", img="home"):
     imgurl = f"{SITE}/og/{img}.png"
     ga = ""
     if GTAG_ID:
-        ga = f"""<script async src="https://www.googletagmanager.com/gtm.js?id={GTAG_ID}"></script>
+        ga = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GTAG_ID}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
+  gtag('config', '{GTAG_ID}');
 </script>"""
     return f'''<!DOCTYPE html>
 <html lang="he" dir="rtl">
