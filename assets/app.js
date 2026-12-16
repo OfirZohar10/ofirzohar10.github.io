@@ -248,4 +248,22 @@ inst&&inst.addEventListener('click',async()=>{
   if(installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;return}
   const d=$('#installHelp'); if(d&&d.showModal)d.showModal();
 });
+
+/* ---------- home: more categories, strip scroll, tip of the day ---------- */
+const mc=$('#morecats');
+mc&&mc.addEventListener('click',()=>{
+  const g=$('#cgrid'), open=g.classList.toggle('limited')===false;
+  mc.setAttribute('aria-expanded',open);
+  mc.textContent=open?'פחות קטגוריות ↑':`עוד ${$$('#cgrid .extra').length} קטגוריות ↓`;
+});
+$$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{
+  const r=$('#srow'); r.scrollBy({left:-(+b.dataset.scroll)*r.clientWidth*0.8,behavior:'smooth'});
+}));
+const tipBox=$('#tip');
+if(tipBox&&D&&D.tips&&D.tips.length){
+  const d=new Date(), day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  const t=D.tips[day%D.tips.length];
+  $('#tiptext').innerHTML=esc(t.t)+(t.l?` <a href="${esc(t.l)}">${esc(t.a)} ←</a>`:'');
+  tipBox.hidden=false;
+}
 }

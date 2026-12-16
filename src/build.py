@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "19"
+VER = "20"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GA_ID = ""  # Google Analytics measurement ID, e.g. "G-XXXXXXX"
 
@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "src/categories.json"), encoding="utf-8"))
 T = json.load(open(os.path.join(ROOT, "src/tools.json"), encoding="utf-8"))
 NEWS = sorted(json.load(open(os.path.join(ROOT, "src/news.json"), encoding="utf-8")), key=lambda n: n["date"], reverse=True)
+TIPS = json.load(open(os.path.join(ROOT, "src/tips.json"), encoding="utf-8"))
 TASKS = json.load(open(os.path.join(ROOT, "src/tasks.json"), encoding="utf-8"))
 _names = {t["name"] for t in T}
 for _k in TASKS:
@@ -100,7 +101,7 @@ def head(title, desc, path, extra="", img="home"):
 def nav():
     return f"""<header class="top"><div class="wrap nav">
   <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/#quiz">איזה כלי מתאים לי?</a>
+  <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/quiz/">איזה כלי מתאים לי?</a>
     <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
     <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button></nav>
 </div></header>"""
@@ -118,8 +119,8 @@ def card(t):
 <div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(t["url"])}" target="_blank" rel="noopener">לאתר ←</a></div>
 </article>"""
 
-def ccards():
-    return "".join(f"""<a class="ccard" style="--h:{c["h"]}" href="/{c["id"]}/">{illus(c["id"], c["h"])}<div class="cb"><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for c in C)
+def ccards(limit=None):
+    return "".join(f"""<a class="ccard{" extra" if limit and i >= limit else ""}" style="--h:{c["h"]}" href="/{c["id"]}/">{illus(c["id"], c["h"])}<div class="cb"><b>{e(c["name"])}</b><span>{e(c["desc"])}</span><small>{count(c["id"])} כלים</small></div></a>""" for i, c in enumerate(C))
 
 def pills(exclude=None):
     return "".join(f'<a style="--h:{c["h"]}" href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a>' for c in C if c["id"] != exclude)
@@ -151,12 +152,12 @@ def footer():
 def data_json():
     d = {"cats": [{"id": c["id"], "name": c["name"], "alias": c["alias"], "ask": ASK[c["id"]]} for c in C],
          "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T],
-         "tasks": TASKS}
+         "tasks": TASKS, "tips": TIPS}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 def home():
     return head("מצפן AI: כל כלי הבינה המלאכותית הטובים, בעברית ולפי קטגוריות",
-                "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. שאלון שממליץ על הכלי המתאים, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
+                "מדריך בעברית לכלי הבינה המלאכותית הטובים ביותר, לפי קטגוריות: מצגות, בניית אתרים, תמונות, וידאו, תכנות ועוד. חיפוש חכם שממליץ על הכלי המתאים לכל משימה, וסינון לכלים חינמיים ובעברית.", "/") + nav() + f"""
 <section class="hero"><div class="deco" aria-hidden="true"><span class="bub b0" style="--h:22">{icon('slides')}</span><span class="bub b1" style="--h:318">{icon('images')}</span><span class="bub b2" style="--h:4">{icon('video')}</span><span class="bub b3" style="--h:45">{icon('audio')}</span><span class="bub b4" style="--h:228">{icon('coding')}</span><span class="bub b5" style="--h:212">{icon('websites')}</span></div><div class="wrap">
   <a class="live" href="/news/"><i></i>עודכן {dmy(NEWS[0]["date"])} · {e(NEWS[0]["title"])}</a>
   <h1>מוצאים את כלי ה-AI <span>שמתאים בדיוק לכם</span></h1>
@@ -164,31 +165,27 @@ def home():
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
   <input id="q" type="search" placeholder="מה אתה רוצה לעשות? למשל: לתכנן טיול לפריז" aria-label="חיפוש כלים" autocomplete="off"></label>
   <div class="hint">נסו: <button data-try="תכנון טיול לפריז">תכנון טיול לפריז</button><button data-try="קורות חיים למשרה ראשונה">קורות חיים</button><button data-try="לוגו למספרה">לוגו למספרה</button><button data-try="שיר ליום הולדת של אמא">שיר ליום הולדת</button></div>
-  <a class="promo" href="/prompts/">חדש: <b>מחולל פרומפטים</b>. ממלאים כמה פרטים ומקבלים שאלה מושלמת ←</a>
   <div class="hfil"><label class="tog"><input type="checkbox" id="fr"> רק עם גרסה חינמית</label><label class="tog"><input type="checkbox" id="he"> רק בעברית</label></div>
+  <div class="tip" id="tip" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>טיפ היום</b><span id="tiptext"></span></div>
 </div></section>
 
 <section class="results" id="results" hidden aria-live="polite"></section>
 
 <section class="cats wrap" id="cats">
   <div class="sh"><h2>קטגוריות</h2><p>בחרו מה אתם רוצים לעשות</p></div>
-  <nav class="cgrid" aria-label="קטגוריות">{ccards()}</nav>
+  <nav class="cgrid limited" id="cgrid" aria-label="קטגוריות">{ccards(8)}</nav>
+  <p class="morecats"><button class="go" type="button" id="morecats" aria-expanded="false" aria-controls="cgrid">עוד {len(C) - 8} קטגוריות ↓</button></p>
 </section>
 
-<section class="cats wrap" id="news" style="padding-top:0">
-  <div class="sh"><h2>חדש ב-AI</h2><p><a href="/news/" style="color:var(--acc);text-decoration:none">לכל העדכונים ←</a></p></div>
-  <div class="newsgrid">{"".join(news_item(n) for n in home_news())}</div>
+<section class="wrap strip" id="more">
+  <div class="sh"><h2>עוד במצפן</h2><div class="sbtns"><button class="go" type="button" data-scroll="1" aria-label="הקודם">→</button><button class="go" type="button" data-scroll="-1" aria-label="הבא">←</button></div></div>
+  <div class="srow" id="srow">
+    <a class="scard sq" href="/quiz/"><span class="slabel">שאלון</span><b>איזה כלי מתאים לי?</b><span>3 שאלות קצרות והמלצה אישית</span></a>
+    <a class="scard sp" href="/prompts/"><span class="slabel">כלי</span><b>מחולל פרומפטים</b><span>ממלאים כמה פרטים ומקבלים שאלה מושלמת</span></a>
+    {"".join(f'<a class="scard sn" href="/news/"><span class="slabel">חדש · {dmy(n["date"])}</span><b>{e(n["title"])}</b></a>' for n in home_news())}
+    {"".join(f'<a class="scard sg" href="/guides/{g["id"]}/"><span class="slabel">מדריך</span><b>{e(g["title"])}</b><span>{e(g["short"])}</span></a>' for g in GUIDES)}
+  </div>
 </section>
-
-<section class="cats wrap" id="guides" style="padding-top:0">
-  <div class="sh"><h2>מדריכים</h2><p><a href="/guides/" style="color:var(--acc);text-decoration:none">לכל המדריכים ←</a></p></div>
-  <div class="cgrid">{gcards()}</div>
-</section>
-
-<section class="quiz" id="quiz"><div class="wrap">
-  <div class="qhead"><h2>איזה כלי מתאים לי?</h2><p>שלוש שאלות קצרות, והמלצה אישית בסוף.</p></div>
-  <div id="qbody" aria-live="polite"></div>
-</div></section>
 <script type="application/json" id="data">{data_json()}</script>
 """ + footer()
 
@@ -331,6 +328,17 @@ def prompts_page():
 <script type="application/json" id="data">{data_json()}</script>
 """ + footer()
 
+def quiz_page():
+    return head("איזה כלי AI מתאים לי? שאלון קצר | מצפן AI", "עונים על 3 שאלות קצרות ומקבלים המלצה אישית על כלי ה-AI שהכי מתאים לכם, כולל כלים חינמיים וכלים שעובדים בעברית.", "/quiz/") + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › איזה כלי מתאים לי?</div>
+  <h1>איזה כלי AI מתאים לי?</h1>
+  <p>שלוש שאלות קצרות, והמלצה אישית בסוף.</p>
+</div>{illus("assistants", 195, "pill-ill")}</section>
+<section class="quiz" id="quiz"><div class="wrap"><div id="qbody" aria-live="polite"></div></div></section>
+<script type="application/json" id="data">{data_json()}</script>
+""" + footer()
+
 def my_page():
     return head("הכלים שלי | מצפן AI", "הכלים ששמרתם במצפן AI.", "/my/", '<meta name="robots" content="noindex">') + nav() + f"""
 <section class="phead wrap"><div class="ptext">
@@ -351,15 +359,16 @@ write("404.html", notfound())
 write("index.html", home())
 write("news/index.html", news_page())
 write("my/index.html", my_page())
+write("quiz/index.html", quiz_page())
 write("prompts/index.html", prompts_page())
 write("guides/index.html", guides_index())
 for g in GUIDES:
     write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/"]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
-core = ["/", "/news/", "/my/", "/prompts/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]
+core = ["/", "/news/", "/my/", "/prompts/", "/quiz/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]
 write("sw.js", open(os.path.join(ROOT, "src/sw.template.js"), encoding="utf-8").read().replace("__VER__", VER).replace("__CORE__", json.dumps(core)))
 print("built", len(urls), "pages,", len(T), "tools")
