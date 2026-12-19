@@ -5,13 +5,14 @@ import json, html, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from illus import illus
 from guides import GUIDES
+from legal import PAGES as LEGAL, EMAIL
 from urllib.parse import quote
 from urllib.parse import urlparse
 
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-13"
-VER = "24"
+VER = "25"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GTAG_ID = "G-FZJ4C5WGDJ"  # Google Analytics 4 measurement ID (מזהה מדידה)
 
@@ -142,6 +143,8 @@ def footer():
 <p>המידע נכון ל{UPDATED}. מחירים ותוכניות חינמיות משתנים לעיתים קרובות, לכן כדאי לבדוק באתר של כל כלי לפני הרשמה.</p>
 <p>האתר משתמש ב-Google Analytics כדי לספור כניסות ולהבין באילו דפים משתמשים, כסטטיסטיקה כללית בלבד.</p>
 <p>האתר מתעדכן באופן שוטף · עדכון אחרון: {dmy(NEWS[0]["date"])} · <a href="/news/">חדש ב-AI</a></p>
+<p>שמות הכלים והלוגואים שייכים לבעליהם. חלק מהקישורים עשויים להיות קישורי שותפים.</p>
+<nav class="flinks" aria-label="מידע">{"".join(f'<a href="/{x["id"]}/">{e(x["title"])}</a>' for x in LEGAL)}</nav>
 </div></footer>
 <dialog id="installHelp" aria-labelledby="ih-t">
   <h2 id="ih-t">התקנת מצפן AI</h2>
@@ -360,6 +363,24 @@ def quiz_page():
 <script type="application/json" id="data">{data_json()}</script>
 """ + footer()
 
+def legal_block(b):
+    k, v = b
+    if k == "h2": return f"<h2>{e(v)}</h2>"
+    if k == "p": return f"<p>{e(v)}</p>"
+    if k == "ul": return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in v) + "</ul>"
+    if k == "html": return v
+    raise SystemExit(f"unknown block {k}")
+
+def legal_page(x):
+    return head(f'{x["title"]} | מצפן AI', x["desc"], f'/{x["id"]}/') + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › {e(x["title"])}</div>
+  <h1>{e(x["title"])}</h1>
+  <p>{e(x["intro"])}</p>
+</div></section>
+<main class="wrap"><article class="article legal">{"".join(legal_block(b) for b in x["blocks"])}</article></main>
+""" + footer()
+
 def my_page():
     return head("הכלים שלי | מצפן AI", "הכלים ששמרתם במצפן AI.", "/my/", '<meta name="robots" content="noindex">') + nav() + f"""
 <section class="phead wrap"><div class="ptext">
@@ -381,15 +402,17 @@ write("index.html", home())
 write("news/index.html", news_page())
 write("my/index.html", my_page())
 write("quiz/index.html", quiz_page())
+for x in LEGAL:
+    write(f'{x["id"]}/index.html', legal_page(x))
 write("prompts/index.html", prompts_page())
 write("guides/index.html", guides_index())
 for g in GUIDES:
     write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/"]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/"] + [f'{SITE}/{x["id"]}/' for x in LEGAL]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
-core = ["/", "/news/", "/my/", "/prompts/", "/quiz/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]
+core = ["/", "/news/", "/my/", "/prompts/", "/quiz/", "/contact/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]
 write("sw.js", open(os.path.join(ROOT, "src/sw.template.js"), encoding="utf-8").read().replace("__VER__", VER).replace("__CORE__", json.dumps(core)))
 print("built", len(urls), "pages,", len(T), "tools")

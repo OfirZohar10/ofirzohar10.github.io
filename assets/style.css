@@ -300,3 +300,15 @@ dialog ol{display:grid;gap:8px;line-height:1.7}
 .cmp .no{color:var(--mute)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 .cmpbox{min-width:0;overflow:hidden}
+
+/* --- legal pages + footer links --- */
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.flinks a{color:var(--ink);text-decoration:none;font-size:14px}
+.flinks a:hover{color:var(--acc);text-decoration:underline}
+.legal{padding-bottom:56px}
+.legal ul{padding-inline-start:22px;margin:0 0 16px;display:grid;gap:8px;font-size:17px;line-height:1.65}
+.legal a{color:var(--acc)}
+.contactbox{display:grid;gap:6px;justify-items:start;background:var(--soft);border:1px solid var(--rule);border-radius:18px;padding:22px 24px;margin:8px 0 10px}
+.contactbox b{font-size:22px;color:var(--acc)}
+.contactbox .share{margin-top:10px}
+.contactbox .share .go:first-child{background:var(--acc);border-color:var(--acc);color:var(--bg)}
