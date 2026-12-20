@@ -11,8 +11,8 @@ from urllib.parse import urlparse
 
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
-LASTMOD = "2026-12-13"
-VER = "25"
+LASTMOD = "2026-12-20"
+VER = "26"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GTAG_ID = "G-FZJ4C5WGDJ"  # Google Analytics 4 measurement ID (מזהה מדידה)
 
