@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-20"
-VER = "28"
+VER = "29"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GTAG_ID = "G-FZJ4C5WGDJ"  # Google Analytics 4 measurement ID (מזהה מדידה)
 
@@ -108,13 +108,13 @@ def head(title, desc, path, extra="", img="home"):
 def nav():
     return f"""<header class="top"><div class="wrap nav">
   <a class="logo" href="/">{LOGO}<span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/quiz/">איזה כלי מתאים לי?</a>
+  <nav><a href="/tools/">כל הכלים</a><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a class="biz" href="/services/">לעסקים</a>
     <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
     <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button>
     <button class="navbtn menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </div>
 <div class="mnav" id="mnav" hidden><div class="wrap">
-  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a href="/services/">שירותים לעסקים</a>
+  <a href="/">ראשי</a><a href="/tools/">כל הכלים (א-ת)</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a class="biz" href="/services/">שירותים לעסקים 💼</a>
 </div></div></header>"""
 
 def count(cid):
@@ -134,7 +134,7 @@ def card(t):
     tags = f'<span>{"חינם + בתשלום" if t["free"] else "בתשלום"}</span>' + ('<span>עובד בעברית</span>' if t["hebrew"] else "")
     pick = '<span class="pick">הבחירה שלנו</span>' if t.get("pick") else ""
     return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}" data-name="{e(t["name"])}">
-<h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}<button class="fav" type="button" data-fav="{e(t["name"])}" aria-pressed="false" aria-label="שמירת {e(t["name"])} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
+<h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><a class="tname" href="/tools/{slug(t["name"])}/">{e(t["name"])}</a>{pick}<button class="fav" type="button" data-fav="{e(t["name"])}" aria-pressed="false" aria-label="שמירת {e(t["name"])} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>{e(t["desc"])} <a class="more-link" href="/tools/{slug(t["name"])}/">עוד על {e(t["name"])}</a></p>
 <div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(href(t))}" target="_blank" rel="{rel(t)}">לאתר ←</a></div>
 </article>"""
@@ -208,8 +208,14 @@ def home():
 <section class="cats wrap" id="cats">
   <div class="sh"><h2>קטגוריות</h2><p>בחרו מה אתם רוצים לעשות</p></div>
   <nav class="cgrid limited" id="cgrid" aria-label="קטגוריות">{ccards(8)}</nav>
-  <p class="morecats"><button class="go" type="button" id="morecats" aria-expanded="false" aria-controls="cgrid">עוד {len(C) - 8} קטגוריות ↓</button></p>
+  <p class="morecats"><a class="go" href="/tools/">כל {len(set(t["name"] for t in T))} הכלים, מא' עד ת' ←</a> <button class="go" type="button" id="morecats" aria-expanded="false" aria-controls="cgrid">עוד {len(C) - 8} קטגוריות ↓</button></p>
 </section>
+
+<section class="wrap bizband-wrap"><a class="bizband" href="/services/">
+  <span class="bb-ico">{icon("websites")}</span>
+  <span class="bb-text"><b>יש לך עסק?</b><span>אני בונה אתרים לעסקים קטנים ועוזר להם לחסוך זמן עם AI. אתר החל מ-600 ₪.</span></span>
+  <span class="go solid">לפרטים ←</span>
+</a></section>
 
 <section class="wrap strip" id="more">
   <div class="sh"><h2>עוד במצפן</h2><div class="sbtns"><button class="go" type="button" data-scroll="1" aria-label="הקודם">→</button><button class="go" type="button" data-scroll="-1" aria-label="הבא">←</button></div></div>
@@ -474,6 +480,23 @@ def tool_page(name):
 </main>
 """ + footer()
 
+def tools_index():
+    names = list(dict.fromkeys(t["name"] for t in T))
+    groups = "".join(f"""<section class="tgroup c" style="--h:{c["h"]}"><h2><a href="/{c["id"]}/">{icon(c["id"])}{e(c["name"])}</a></h2><ul>{"".join(f'<li><a href="/tools/{slug(t["name"])}/"><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(urlparse(t["url"]).netloc)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><b>{e(t["name"])}</b><small>{e(t["desc"])}</small></a></li>' for t in T if t["cat"] == c["id"])}</ul></section>""" for c in C)
+    az = "".join(f'<a href="/tools/{slug(n)}/">{e(n)}</a>' for n in sorted(names, key=str.lower))
+    return head("כל כלי ה-AI מא' עד ת': מדריך לכל כלי | מצפן AI", f"רשימת כל {len(names)} כלי ה-AI במצפן AI, לפי קטגוריות ובסדר אלפביתי. לכל כלי יש דף עם הסבר, מחיר, תמיכה בעברית, שאלה לדוגמה וחלופות.", "/tools/") + nav() + f"""
+<section class="phead wrap"><div class="ptext">
+  <div class="crumb"><a href="/">ראשי</a> › כל הכלים</div>
+  <h1>כל הכלים</h1>
+  <p>לכל אחד מ-{len(names)} הכלים יש דף משלו: מה הוא עושה, כמה עולה, האם עובד בעברית, שאלה לדוגמה וחלופות.</p>
+  <label class="search" style="margin:20px 0 0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="tq" type="search" placeholder="חיפוש כלי לפי שם…" aria-label="חיפוש כלי לפי שם" autocomplete="off"></label>
+</div></section>
+<main class="wrap">
+  <div class="az" id="az"><b>א-ת:</b> {az}</div>
+  {groups}
+</main>
+""" + footer()
+
 def my_page():
     return head("הכלים שלי | מצפן AI", "הכלים ששמרתם במצפן AI.", "/my/", '<meta name="robots" content="noindex">') + nav() + f"""
 <section class="phead wrap"><div class="ptext">
@@ -496,6 +519,7 @@ write("news/index.html", news_page())
 write("my/index.html", my_page())
 write("quiz/index.html", quiz_page())
 write("services/index.html", services_page())
+write("tools/index.html", tools_index())
 TOOL_NAMES = list(dict.fromkeys(t["name"] for t in T))
 for _n in TOOL_NAMES:
     write(f"tools/{slug(_n)}/index.html", tool_page(_n))
@@ -507,7 +531,7 @@ for g in GUIDES:
     write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/", SITE + "/services/"] + [f"{SITE}/tools/{slug(n)}/" for n in TOOL_NAMES] + [f'{SITE}/{x["id"]}/' for x in LEGAL]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/", SITE + "/services/", SITE + "/tools/"] + [f"{SITE}/tools/{slug(n)}/" for n in TOOL_NAMES] + [f'{SITE}/{x["id"]}/' for x in LEGAL]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 core = ["/", "/news/", "/my/", "/prompts/", "/quiz/", "/contact/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]

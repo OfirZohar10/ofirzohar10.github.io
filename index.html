@@ -33,18 +33,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=28">
+<link rel="stylesheet" href="/assets/style.css?v=29">
 
 </head>
 <body><header class="top"><div class="wrap nav">
   <a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f6e56"/><circle cx="19" cy="21" r="11.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M24.5 15.5 20.6 22.6 13.5 26.5 17.4 19.4z" fill="#ffffff"/><path d="M24.5 15.5 17.4 19.4 20.6 22.6z" fill="#ff6b5b"/><circle cx="19" cy="21" r="1.6" fill="#0f6e56"/><path d="M32 3.5l1.3 3.2 3.2 1.3-3.2 1.3L32 12.5l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#ffc85a"/></svg><span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/quiz/">איזה כלי מתאים לי?</a>
+  <nav><a href="/tools/">כל הכלים</a><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a class="biz" href="/services/">לעסקים</a>
     <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
     <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button>
     <button class="navbtn menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </div>
 <div class="mnav" id="mnav" hidden><div class="wrap">
-  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a href="/services/">שירותים לעסקים</a>
+  <a href="/">ראשי</a><a href="/tools/">כל הכלים (א-ת)</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a class="biz" href="/services/">שירותים לעסקים 💼</a>
 </div></div></header>
 <section class="hero"><div class="deco" aria-hidden="true"><span class="bub b0" style="--h:22"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="9" width="26" height="17" rx="2"/><path d="M20 26v6m-5 0h10M12 21l5-5 4 3 6-6"/></svg></span><span class="bub b1" style="--h:318"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="24" rx="3"/><circle cx="14" cy="16" r="3"/><path d="m6 28 9-8 6 5 5-4 8 7"/></svg></span><span class="bub b2" style="--h:4"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="21" height="18" rx="3"/><path d="m26 17 9-5v16l-9-5"/></svg></span><span class="bub b3" style="--h:45"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 29V10l16-4v19"/><circle cx="11" cy="29" r="4"/><circle cx="27" cy="25" r="4"/></svg></span><span class="bub b4" style="--h:228"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 13-7 7 7 7m12-14 7 7-7 7M22 10l-4 20"/></svg></span><span class="bub b5" style="--h:212"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="24" rx="3"/><path d="M6 15h28M11 11.5h1m3 0h1"/></svg></span></div><div class="wrap">
   <a class="live" href="/news/"><i></i>עודכן 17.12.2026 · Claude מוסיף הכתבה קולית ותרגום שיחות חי</a>
@@ -106,8 +106,14 @@
 <rect x="90" y="120" width="40" height="5" rx="2.5" fill="#fff" fill-opacity=".7"/>
 <path d="M104 44l56-22 56 22-56 22z" fill="hsl(95 55% 28%)"/><path d="M130 52v14c18 12 42 12 60 0V52l-30 12z" fill="hsl(95 55% 28%)"/>
 <path d="M208 48v22" stroke="#ffc85a" stroke-width="3"/><circle cx="208" cy="72" r="4.5" fill="#ffc85a"/><path transform="translate(242 34) scale(1)" d="M0-10 2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#ffc85a"/></svg><div class="cb"><b>לימודים</b><span>סיכומי חומר, מורה פרטי ולימוד שפות</span><small>3 כלים</small></div></a></nav>
-  <p class="morecats"><button class="go" type="button" id="morecats" aria-expanded="false" aria-controls="cgrid">עוד 8 קטגוריות ↓</button></p>
+  <p class="morecats"><a class="go" href="/tools/">כל 66 הכלים, מא' עד ת' ←</a> <button class="go" type="button" id="morecats" aria-expanded="false" aria-controls="cgrid">עוד 8 קטגוריות ↓</button></p>
 </section>
+
+<section class="wrap bizband-wrap"><a class="bizband" href="/services/">
+  <span class="bb-ico"><svg  viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="24" rx="3"/><path d="M6 15h28M11 11.5h1m3 0h1"/></svg></span>
+  <span class="bb-text"><b>יש לך עסק?</b><span>אני בונה אתרים לעסקים קטנים ועוזר להם לחסוך זמן עם AI. אתר החל מ-600 ₪.</span></span>
+  <span class="go solid">לפרטים ←</span>
+</a></section>
 
 <section class="wrap strip" id="more">
   <div class="sh"><h2>עוד במצפן</h2><div class="sbtns"><button class="go" type="button" data-scroll="1" aria-label="הקודם">→</button><button class="go" type="button" data-scroll="-1" aria-label="הבא">←</button></div></div>
@@ -151,6 +157,6 @@
   <p class="osall"><button type="button" id="osall">הוראות למכשיר אחר</button></p>
   <form method="dialog"><button class="go solid">הבנתי</button></form>
 </dialog>
-<script src="/assets/app.js?v=28"></script>
+<script src="/assets/app.js?v=29"></script>
 </body>
 </html>

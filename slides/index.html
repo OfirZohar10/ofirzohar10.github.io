@@ -33,18 +33,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=28">
+<link rel="stylesheet" href="/assets/style.css?v=29">
 
 </head>
 <body><header class="top"><div class="wrap nav">
   <a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0f6e56"/><circle cx="19" cy="21" r="11.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><path d="M24.5 15.5 20.6 22.6 13.5 26.5 17.4 19.4z" fill="#ffffff"/><path d="M24.5 15.5 17.4 19.4 20.6 22.6z" fill="#ff6b5b"/><circle cx="19" cy="21" r="1.6" fill="#0f6e56"/><path d="M32 3.5l1.3 3.2 3.2 1.3-3.2 1.3L32 12.5l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#ffc85a"/></svg><span class="brand">מצפן <em>AI</em></span></a>
-  <nav><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/quiz/">איזה כלי מתאים לי?</a>
+  <nav><a href="/tools/">כל הכלים</a><a href="/prompts/">מחולל פרומפטים</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a class="biz" href="/services/">לעסקים</a>
     <a class="navbtn" href="/my/" aria-label="הכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg><span>הכלים שלי</span><b id="favcount" hidden>0</b></a>
     <button class="navbtn" type="button" id="install" aria-label="התקנת האפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>התקנה</span></button>
     <button class="navbtn menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </div>
 <div class="mnav" id="mnav" hidden><div class="wrap">
-  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a href="/services/">שירותים לעסקים</a>
+  <a href="/">ראשי</a><a href="/tools/">כל הכלים (א-ת)</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a class="biz" href="/services/">שירותים לעסקים 💼</a>
 </div></div></header>
 <section class="phead wrap">
   <div class="ptext">
@@ -65,19 +65,19 @@
     <span class="count" id="count">4 כלים</span>
   </div>
   <div class="grid"><article class="card top" data-f="1" data-he="0" data-name="Gamma">
-<h3><span class="av">G<img src="https://www.google.com/s2/favicons?domain=gamma.app&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Gamma<span class="pick">הבחירה שלנו</span><button class="fav" type="button" data-fav="Gamma" aria-pressed="false" aria-label="שמירת Gamma בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
+<h3><span class="av">G<img src="https://www.google.com/s2/favicons?domain=gamma.app&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><a class="tname" href="/tools/gamma/">Gamma</a><span class="pick">הבחירה שלנו</span><button class="fav" type="button" data-fav="Gamma" aria-pressed="false" aria-label="שמירת Gamma בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>כותבים נושא או מדביקים טקסט, ומקבלים מצגת מעוצבת תוך דקה. <a class="more-link" href="/tools/gamma/">עוד על Gamma</a></p>
 <div class="foot"><div class="tags"><span>חינם + בתשלום</span></div><a class="go" href="https://gamma.app" target="_blank" rel="noopener">לאתר ←</a></div>
 </article><article class="card" data-f="0" data-he="0" data-name="Beautiful.ai">
-<h3><span class="av">B<img src="https://www.google.com/s2/favicons?domain=www.beautiful.ai&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Beautiful.ai<button class="fav" type="button" data-fav="Beautiful.ai" aria-pressed="false" aria-label="שמירת Beautiful.ai בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
+<h3><span class="av">B<img src="https://www.google.com/s2/favicons?domain=www.beautiful.ai&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><a class="tname" href="/tools/beautiful-ai/">Beautiful.ai</a><button class="fav" type="button" data-fav="Beautiful.ai" aria-pressed="false" aria-label="שמירת Beautiful.ai בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>מעצב את השקפים אוטומטית תוך כדי עבודה, כך שהמצגת נשארת מסודרת. <a class="more-link" href="/tools/beautiful-ai/">עוד על Beautiful.ai</a></p>
 <div class="foot"><div class="tags"><span>בתשלום</span></div><a class="go" href="https://www.beautiful.ai" target="_blank" rel="noopener">לאתר ←</a></div>
 </article><article class="card" data-f="1" data-he="1" data-name="Canva">
-<h3><span class="av">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Canva<button class="fav" type="button" data-fav="Canva" aria-pressed="false" aria-label="שמירת Canva בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
+<h3><span class="av">C<img src="https://www.google.com/s2/favicons?domain=www.canva.com&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><a class="tname" href="/tools/canva/">Canva</a><button class="fav" type="button" data-fav="Canva" aria-pressed="false" aria-label="שמירת Canva בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>מצגות מתבניות עם כלי AI לכתיבה ועיצוב. קל מאוד למתחילים. <a class="more-link" href="/tools/canva/">עוד על Canva</a></p>
 <div class="foot"><div class="tags"><span>חינם + בתשלום</span><span>עובד בעברית</span></div><a class="go" href="https://www.canva.com" target="_blank" rel="noopener">לאתר ←</a></div>
 </article><article class="card" data-f="1" data-he="1" data-name="Claude">
-<h3><span class="av">C<img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>Claude<button class="fav" type="button" data-fav="Claude" aria-pressed="false" aria-label="שמירת Claude בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
+<h3><span class="av">C<img src="https://www.google.com/s2/favicons?domain=claude.ai&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span><a class="tname" href="/tools/claude/">Claude</a><button class="fav" type="button" data-fav="Claude" aria-pressed="false" aria-label="שמירת Claude בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 <p>בונה מצגת שלמה מתוך שיחה או קובץ, ומאפשר לערוך ולייצא ל-PowerPoint. <a class="more-link" href="/tools/claude/">עוד על Claude</a></p>
 <div class="foot"><div class="tags"><span>חינם + בתשלום</span><span>עובד בעברית</span></div><a class="go" href="https://claude.ai" target="_blank" rel="noopener">לאתר ←</a></div>
 </article></div>
@@ -116,6 +116,6 @@
   <p class="osall"><button type="button" id="osall">הוראות למכשיר אחר</button></p>
   <form method="dialog"><button class="go solid">הבנתי</button></form>
 </dialog>
-<script src="/assets/app.js?v=28"></script>
+<script src="/assets/app.js?v=29"></script>
 </body>
 </html>
