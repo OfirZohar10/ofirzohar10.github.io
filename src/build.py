@@ -1,18 +1,19 @@
 """Builds the site from src/tools.json and src/categories.json.
 Run from the repo root:  python3 src/build.py
 """
-import json, html, os, sys
+import json, html, os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from illus import illus
 from guides import GUIDES
 from legal import PAGES as LEGAL, EMAIL
+import services as SV
 from urllib.parse import quote
 from urllib.parse import urlparse
 
 SITE = "https://ofirzohar10.github.io"
 UPDATED = "דצמבר 2026"
 LASTMOD = "2026-12-20"
-VER = "26"
+VER = "28"
 GOOGLE_VERIFY = "bjIS0KMdbDQUgFLEk7kL2SwrpO6dOImrn3WU7TO2WQE"
 GTAG_ID = "G-FZJ4C5WGDJ"  # Google Analytics 4 measurement ID (מזהה מדידה)
 
@@ -113,11 +114,20 @@ def nav():
     <button class="navbtn menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </div>
 <div class="mnav" id="mnav" hidden><div class="wrap">
-  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a>
+  <a href="/">ראשי</a><a href="/prompts/">מחולל פרומפטים</a><a href="/quiz/">איזה כלי מתאים לי?</a><a href="/news/">חדש ב-AI</a><a href="/guides/">מדריכים</a><a href="/my/">הכלים שלי</a><a href="/#cats">כל הקטגוריות</a><a href="/services/">שירותים לעסקים</a>
 </div></div></header>"""
 
 def count(cid):
     return sum(1 for t in T if t["cat"] == cid)
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+def href(t):
+    return t.get("aff") or t["url"]
+
+def rel(t):
+    return "sponsored noopener" if t.get("aff") else "noopener"
 
 def card(t):
     host = urlparse(t["url"]).netloc
@@ -125,8 +135,8 @@ def card(t):
     pick = '<span class="pick">הבחירה שלנו</span>' if t.get("pick") else ""
     return f"""<article class="card{" top" if t.get("pick") else ""}" data-f="{int(t["free"])}" data-he="{int(t["hebrew"])}" data-name="{e(t["name"])}">
 <h3><span class="av">{e(t["name"][0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=64" alt="" loading="lazy" onerror="this.remove()"></span>{e(t["name"])}{pick}<button class="fav" type="button" data-fav="{e(t["name"])}" aria-pressed="false" aria-label="שמירת {e(t["name"])} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
-<p>{e(t["desc"])}</p>
-<div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(t["url"])}" target="_blank" rel="noopener">לאתר ←</a></div>
+<p>{e(t["desc"])} <a class="more-link" href="/tools/{slug(t["name"])}/">עוד על {e(t["name"])}</a></p>
+<div class="foot"><div class="tags">{tags}</div><a class="go" href="{e(href(t))}" target="_blank" rel="{rel(t)}">לאתר ←</a></div>
 </article>"""
 
 def ccards(limit=None):
@@ -144,7 +154,7 @@ def footer():
 <p>האתר משתמש ב-Google Analytics כדי לספור כניסות ולהבין באילו דפים משתמשים, כסטטיסטיקה כללית בלבד.</p>
 <p>האתר מתעדכן באופן שוטף · עדכון אחרון: {dmy(NEWS[0]["date"])} · <a href="/news/">חדש ב-AI</a></p>
 <p>שמות הכלים והלוגואים שייכים לבעליהם. חלק מהקישורים עשויים להיות קישורי שותפים.</p>
-<nav class="flinks" aria-label="מידע">{"".join(f'<a href="/{x["id"]}/">{e(x["title"])}</a>' for x in LEGAL)}</nav>
+<nav class="flinks" aria-label="מידע"><a href="/services/">שירותים לעסקים</a>{"".join(f'<a href="/{x["id"]}/">{e(x["title"])}</a>' for x in LEGAL)}</nav>
 </div></footer>
 <dialog id="installHelp" aria-labelledby="ih-t">
   <h2 id="ih-t">התקנת מצפן AI</h2>
@@ -176,7 +186,7 @@ def footer():
 
 def data_json():
     d = {"cats": [{"id": c["id"], "name": c["name"], "alias": c["alias"], "ask": ASK[c["id"]]} for c in C],
-         "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | ({"pick": True} if t.get("pick") else {}) for t in T],
+         "tools": [{k: t[k] for k in ("cat", "name", "desc", "url", "free", "hebrew")} | {"slug": slug(t["name"])} | ({"pick": True} if t.get("pick") else {}) | ({"aff": t["aff"]} if t.get("aff") else {}) for t in T],
          "tasks": TASKS}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
@@ -205,6 +215,7 @@ def home():
   <div class="sh"><h2>עוד במצפן</h2><div class="sbtns"><button class="go" type="button" data-scroll="1" aria-label="הקודם">→</button><button class="go" type="button" data-scroll="-1" aria-label="הבא">←</button></div></div>
   <div class="srow" id="srow">
     <a class="scard sq" href="/quiz/"><span class="slabel">שאלון</span><b>איזה כלי מתאים לי?</b><span>3 שאלות קצרות והמלצה אישית</span></a>
+    <a class="scard sv" href="/services/"><span class="slabel">לעסקים</span><b>אתר ו-AI לעסק שלך</b><span>בניית אתרים, הטמעת AI וסדנאות</span></a>
     <a class="scard sp" href="/prompts/"><span class="slabel">כלי</span><b>מחולל פרומפטים</b><span>ממלאים כמה פרטים ומקבלים שאלה מושלמת</span></a>
     {"".join(f'<a class="scard sn" href="/news/"><span class="slabel">חדש · {dmy(n["date"])}</span><b>{e(n["title"])}</b></a>' for n in home_news())}
     {"".join(f'<a class="scard sg" href="/guides/{g["id"]}/"><span class="slabel">מדריך</span><b>{e(g["title"])}</b><span>{e(g["short"])}</span></a>' for g in GUIDES)}
@@ -381,6 +392,88 @@ def legal_page(x):
 <main class="wrap"><article class="article legal">{"".join(legal_block(b) for b in x["blocks"])}</article></main>
 """ + footer()
 
+def services_page():
+    cards = "".join(f'''<article class="svc c" style="--h:{h}">{illus(cid, h, "ill")}<div class="svb"><h3>{e(t)}</h3><p>{e(d)}</p><ul>{"".join(f"<li>{e(x)}</li>" for x in li)}</ul><div class="price">{e(pr)}</div></div></article>''' for cid, h, t, d, li, pr in SV.SERVICES)
+    steps = "".join(f'<li><b>{i+1}</b><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>' for i, (a, b) in enumerate(SV.STEPS))
+    faq = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in SV.FAQ)
+    wa = f'<a class="go wa" href="https://wa.me/{SV.WHATSAPP}?text={quote("היי, הגעתי מהאתר מצפן AI ואשמח לשמוע על בניית אתר / AI לעסק")}" target="_blank" rel="noopener">וואטסאפ</a>' if SV.WHATSAPP else ""
+    return head("שירותי אתרים ו-AI לעסקים קטנים | מצפן AI", "בניית אתרים לעסקים קטנים, הטמעת כלי AI בעסק וסדנאות AI קצרות בעברית. בשפה פשוטה, במחיר הוגן, עם שיחת היכרות ללא התחייבות.", "/services/", img="services") + nav() + f"""
+<section class="wrap svhero">
+  <div>
+    <div class="crumb"><a href="/">ראשי</a> › שירותים לעסקים</div>
+    <h1>אתר ו-AI לעסק שלך, <span>בלי כאב ראש</span></h1>
+    <p>אני בונה אתרים לעסקים קטנים ועוזר להם להשתמש בכלי בינה מלאכותית, כדי לחסוך זמן ולהביא יותר לקוחות. הכול בעברית, בשפה פשוטה ובמחיר הוגן.</p>
+    <div class="share"><a class="go solid" href="#contact">לשיחה ללא התחייבות ←</a><a class="go" href="#work">לעבודות שלי</a></div>
+  </div>
+  {illus("websites", 212, "pill-ill")}
+</section>
+<main class="wrap">
+  <section class="sect" style="margin-top:12px"><div class="sh"><h2>מה אני מציע</h2><p>{e(SV.PRICE_NOTE)}</p></div><div class="svgrid">{cards}</div></section>
+  <section class="sect"><div class="sh"><h2>איך זה עובד</h2></div><ol class="steps">{steps}</ol></section>
+  <section class="sect" id="work"><div class="sh"><h2>עבודה לדוגמה</h2></div>
+    <article class="svc work" style="--h:160">{illus("assistants", 160, "ill")}<div class="svb"><h3 style="color:var(--acc)">מצפן AI</h3><p>מדריך בעברית לכלי AI: חיפוש חכם לפי משימה, מחולל פרומפטים, אפליקציה לטלפון, מדור חדשות שמתעדכן כל שבוע ומדידת כניסות. נבנה מאפס.</p><p><a class="go" href="/">לדף הבית ←</a></p></div></article>
+  </section>
+  <section class="sect faq"><div class="sh"><h2>שאלות נפוצות</h2></div>{faq}</section>
+  <section class="cta" id="contact"><h2>בואו נדבר</h2><p>ספרו לי בכמה מילים על העסק ומה הוא צריך, ואחזור אליכם עם רעיון והצעה.</p>
+    <div class="share">{wa}<a class="go" href="mailto:{EMAIL}">{EMAIL}</a><button class="go" type="button" data-copy="{EMAIL}">העתקת המייל</button></div></section>
+</main>
+""" + footer()
+
+def tool_example(task):
+    ph = {k: p for k, _, p in task["f"]}
+    out = []
+    for line in task["g"]:
+        keys = re.findall(r"\{(\w+)\}", line)
+        if "q" in keys: continue
+        out.append(re.sub(r"\{(\w+)\}", lambda m: ph.get(m.group(1), ""), line))
+    return "\n".join(out)
+
+def tool_page(name):
+    entries = [t for t in T if t["name"] == name]
+    t = entries[0]; c = CAT[t["cat"]]
+    cats = []
+    for x in entries:
+        if CAT[x["cat"]] not in cats: cats.append(CAT[x["cat"]])
+    tasks = [(i, k) for i, k in enumerate(TASKS) if name in k["t"]]
+    ex = next(((i, k) for i, k in tasks if k.get("g")), None)
+    alts = [x for x in T if x["cat"] == t["cat"] and x["name"] != name][:4]
+    host = urlparse(t["url"]).netloc
+    path = f"/tools/{slug(name)}/"
+    free = "חינם + בתשלום: אפשר להתחיל בחינם, עם הגבלות" if t["free"] else "בתשלום (בלי גרסה חינמית קבועה)"
+    heb = "עובד בעברית: אפשר לכתוב לו בעברית ולקבל תוצאה טובה" if t["hebrew"] else "עובד בעיקר באנגלית. אפשר לנסות בעברית, אבל התוצאות טובות יותר באנגלית"
+    picks = [CAT[x["cat"]]["name"] for x in entries if x.get("pick")]
+    descs = "".join(f"<p>{e(x['desc'])}</p>" for x in entries)
+    taskli = "".join("<li>" + (f'<a href="/prompts/#t{i}">{e(k["n"])}</a>' if k.get("f") else e(k["n"])) + "</li>" for i, k in tasks)
+    exhtml = f'''<h2>שאלה לדוגמה ל{e(name)}</h2><p>אפשר להעתיק, לשנות את הפרטים ולשלוח. רוצים לבנות שאלה משלכם? <a href="/prompts/#t{ex[0]}">פתחו אותה במחולל הפרומפטים</a>.</p><pre class="ex">{e(tool_example(ex[1]))}</pre><p><button class="go" type="button" data-copy="{e(tool_example(ex[1]))}">העתקת השאלה</button></p>''' if ex else ""
+    desc = f'{name} בעברית: {t["desc"]} מה הוא יודע, כמה עולה, האם עובד בעברית ואילו חלופות יש.'[:158]
+    return head(f"{name} בעברית: מה זה, למה הוא טוב ואיך מתחילים | מצפן AI", desc, path) + nav() + f"""
+<section class="phead wrap c" style="--h:{c["h"]}">
+  <div class="ptext">
+    <div class="crumb"><a href="/">ראשי</a> › <a href="/{c["id"]}/">{e(c["name"])}</a> › {e(name)}</div>
+    <div class="ptitle"><span class="av tav">{e(name[0])}<img src="https://www.google.com/s2/favicons?domain={e(host)}&amp;sz=128" alt="" onerror="this.remove()"></span><h1>{e(name)}</h1></div>
+    {descs}
+    <div class="share"><a class="go solid" href="{e(href(t))}" target="_blank" rel="{rel(t)}">לאתר של {e(name)} ←</a><button class="fav" type="button" data-fav="{e(name)}" aria-pressed="false" aria-label="שמירת {e(name)} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></div>
+  </div>
+  {illus(c["id"], c["h"], "pill-ill")}
+</section>
+<main class="wrap"><article class="article tool">
+  <div class="facts">
+    <div><span>קטגוריה</span><b>{" · ".join(f'<a href="/{x["id"]}/">{e(x["name"])}</a>' for x in cats)}</b></div>
+    <div><span>מחיר</span><b>{e(free)}</b></div>
+    <div><span>עברית</span><b>{e(heb)}</b></div>
+    {f'<div><span>המלצה שלנו</span><b>★ הבחירה שלנו בקטגוריית {e(" ו".join(picks))}</b></div>' if picks else ""}
+  </div>
+  {f"<h2>למה {e(name)} מתאים במיוחד</h2><ul>{taskli}</ul>" if tasks else ""}
+  {exhtml}
+  <h2>איך מתחילים עם {e(name)}</h2>
+  <ol><li>נכנסים <a href="{e(href(t))}" target="_blank" rel="{rel(t)}">לאתר של {e(name)}</a>.</li><li>נרשמים, הכי מהר עם "המשך עם Google".</li><li>מתחילים מבקשה פשוטה, ומשפרים אותה בשיחה: "קצר יותר", "יותר מפורט", "תן עוד אפשרויות".</li></ol>
+  <div class="tip"><b>טיפ:</b> לפני שנרשמים למנוי בתשלום, כדאי לנסות את הגרסה החינמית ולבדוק שהכלי באמת מתאים לכם. מחירים ותכונות משתנים, אז כדאי לבדוק באתר של הכלי.</div>
+</article>
+{f'<section class="sect"><div class="sh"><h2>חלופות ל{e(name)}</h2><p><a href="/{c["id"]}/" style="color:var(--acc);text-decoration:none">לכל כלי ה{e(c["name"])} ←</a></p></div><div class="grid c" style="--h:{c["h"]}">{"".join(card(x) for x in alts)}</div></section>' if alts else ""}
+<p class="note">המידע נכון ל{UPDATED}. {e(name)} הוא מוצר של החברה שמפתחת אותו, ומצפן AI הוא מדריך עצמאי ללא קשר אליה.</p>
+</main>
+""" + footer()
+
 def my_page():
     return head("הכלים שלי | מצפן AI", "הכלים ששמרתם במצפן AI.", "/my/", '<meta name="robots" content="noindex">') + nav() + f"""
 <section class="phead wrap"><div class="ptext">
@@ -402,6 +495,10 @@ write("index.html", home())
 write("news/index.html", news_page())
 write("my/index.html", my_page())
 write("quiz/index.html", quiz_page())
+write("services/index.html", services_page())
+TOOL_NAMES = list(dict.fromkeys(t["name"] for t in T))
+for _n in TOOL_NAMES:
+    write(f"tools/{slug(_n)}/index.html", tool_page(_n))
 for x in LEGAL:
     write(f'{x["id"]}/index.html', legal_page(x))
 write("prompts/index.html", prompts_page())
@@ -410,7 +507,7 @@ for g in GUIDES:
     write(f'guides/{g["id"]}/index.html', guide_page(g))
 for c in C:
     write(f'{c["id"]}/index.html', cat_page(c))
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/"] + [f'{SITE}/{x["id"]}/' for x in LEGAL]
+urls = [SITE + "/"] + [f'{SITE}/{c["id"]}/' for c in C] + [SITE + "/guides/"] + [f'{SITE}/guides/{g["id"]}/' for g in GUIDES] + [SITE + "/news/", SITE + "/prompts/", SITE + "/quiz/", SITE + "/services/"] + [f"{SITE}/tools/{slug(n)}/" for n in TOOL_NAMES] + [f'{SITE}/{x["id"]}/' for x in LEGAL]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 core = ["/", "/news/", "/my/", "/prompts/", "/quiz/", "/contact/", "/guides/", "/404.html", f"/assets/style.css?v={VER}", f"/assets/app.js?v={VER}", "/manifest.webmanifest", "/icons/icon-192.png"] + [f'/{c["id"]}/' for c in C] + [f'/guides/{g["id"]}/' for g in GUIDES]

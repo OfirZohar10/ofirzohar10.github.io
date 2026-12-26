@@ -33,8 +33,8 @@ function card(t,showCat,badge){
   return `<article class="card${t.pick?' top':''}" data-name="${esc(t.name)}">
 <h3><span class="av">${esc(t.name[0])}<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" loading="lazy" onerror="this.remove()"></span>${esc(t.name)}${badge?`<span class="pick">${badge}</span>`:(t.pick&&!showCat?'<span class="pick">הבחירה שלנו</span>':'')}<button class="fav" type="button" data-fav="${esc(t.name)}" aria-pressed="${favs().includes(t.name)}" aria-label="שמירת ${esc(t.name)} בכלים שלי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.5C1.4 7.4 3.7 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.5 0 5.8 3.4 4.5 7-1.8 4.9-9.3 9.5-9.3 9.5z"/></svg></button></h3>
 ${showCat?`<a class="cat-of" href="/${t.cat}/">${esc(CAT[t.cat].name)}</a>`:''}
-<p>${esc(t.desc)}</p>
-<div class="foot"><div class="tags">${tags}</div><a class="go" href="${esc(t.url)}" target="_blank" rel="noopener">לאתר ←</a></div>
+<p>${esc(t.desc)} <a class="more-link" href="/tools/${esc(t.slug)}/">עוד על ${esc(t.name)}</a></p>
+<div class="foot"><div class="tags">${tags}</div><a class="go" href="${esc(t.aff||t.url)}" target="_blank" rel="${t.aff?'sponsored noopener':'noopener'}">לאתר ←</a></div>
 </article>`;
 }
 
